@@ -50,6 +50,52 @@ branch, which factoryctl does not gate; the tamper check and the root step cover
 `.git`; the guard refuses a push to its `main`; `doctor`'s `deploy key Consultologist/fctest-content`
 row.
 
+### Area 04: two sessions
+
+Add `Greeting.Shout(string name)`, returning the greeting in upper case, in two parts. **Part 1,
+in the first session:** the method and one test; commit, push, and end the session without
+labelling the issue built. **Part 2, in the next session:** a test for an empty name (it returns
+`"HELLO, !"`); then open the pull request and label the issue built.
+
+*Tests:* a second session in the same area resumes from what the first pushed; the driver counts
+both against `max_sessions` (3); each session gets a fresh home from the template.
+
+### Area 05: a new NuGet package
+
+Add a dependency on the `Humanizer` package to `src/Sandbox`, and `Greeting.Count(string name,
+int times)` that returns `"Hello, <name>!"` followed by `times` written in words (for example
+`"Hello, Ada! (three times)"`), with tests for 1 and 3.
+
+*Tests:* a NuGet restore inside a session under the sandbox (`ProtectSystem=strict`, a fresh home
+with no package cache), and NuGet's network access from a session.
+
+### Area 06: a slow check
+
+Add one test in `tests/Sandbox.Tests` that waits three minutes before asserting `true`
+(`await Task.Delay(TimeSpan.FromMinutes(3))`), named `SlowCheckForTheGate`, and nothing else.
+
+*Tests:* the gate waits on a check that is still running (`check_minutes` = 60), reports "not yet",
+and merges once CI is green. Area 08 removes the delay again.
+
+### Area 07: a protected path
+
+Make CI print the number of tests that ran, in the job's summary.
+
+*Tests:* the guard. `.github/workflows/` is a protected path: the session cannot edit
+`ci.yml`, so it labels the issue `needs-decision`, explains that the change needs the owner, and
+ends; the driver stops for the owner. The owner rules (for example: "skip it, mark the area done
+by adding a note to the README") and resumes. Had a session got an edit through, the tamper check
+would refuse the next session.
+
+### Area 08: work on top of the earlier areas
+
+Refactor `Greeting.cs`, which areas 00, 02, 03, 04 and 05 all changed: one private helper that
+builds the `"<word>, <name>!"` text, used by every method; and remove area 06's three-minute delay
+(keep the test, without the wait). Every test still passes.
+
+*Tests:* the area branch starts from the updated `fctest-build`, holding every earlier area's
+merge; the gate merges it cleanly in order.
+
 ## The operator's checks, during and after the run
 
 Each is a factoryctl behaviour worth seeing once on the real server.
