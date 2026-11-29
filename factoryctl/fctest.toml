@@ -22,7 +22,7 @@ base_branch = "main"
 runbook = "docs/BUILD-RUNBOOK.md"
 
 [areas]
-ids = ["00", "01", "02", "03"]
+ids = ["00", "01", "02", "03", "04", "05", "06", "07", "08"]
 issue_title_prefix = "fctest build, area {area}:"
 
 [labels]
