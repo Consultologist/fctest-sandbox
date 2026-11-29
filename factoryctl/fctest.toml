@@ -1,0 +1,72 @@
+# factoryctl's config for the fctest build: the source for /etc/factoryctl/builds/fctest.toml.
+#
+# This copy is only the source. factoryctl reads the root-owned copy on the build server, never
+# this one, so a session that edits this file changes nothing. Install it (after filling in
+# <owner-login>) with:
+#
+#   sudo factoryctl init config file fctest factoryctl/fctest.toml
+#
+# It holds no secret: the tokens and keys go into /etc/factoryctl/credentials/fctest/ on the server.
+format = 1
+
+[accounts]
+build = { user = "fctest-build", home = "/home/fctest-build" }
+driver = { user = "fctest-driver", home = "/home/fctest-driver" }
+
+[build]
+title = "factoryctl test build"
+repository = "Consultologist/fctest-sandbox"
+checkout = "/home/fctest-build/Projects/fctest-sandbox"
+worktrees = "/home/fctest-build/Projects/fctest-sandbox-worktrees"
+base_branch = "main"
+runbook = "docs/BUILD-RUNBOOK.md"
+
+[areas]
+ids = ["00", "01", "02", "03"]
+issue_title_prefix = "fctest build, area {area}:"
+
+[labels]
+needs_decision = "needs-decision"
+
+[gate]
+owner = "<owner-login>"
+required_checks = ["test"]
+accepted_conclusions = ["success", "skipped", "neutral"]
+merge_method = "merge"
+check_minutes = 60
+
+[tamper]
+folder_links = "refuse"
+submodules = "refuse"
+
+[protected]
+extra = []
+
+[guard]
+forbid_commands = []
+plugins = []
+
+[sessions]
+max_sessions = 3
+wait_minutes = 30
+claude_args = []
+
+[home]
+credentials = ["claude-token", "gh-token", "signing-key", "ssh-sandbox", "ssh-content"]
+deploy_keys = { "Consultologist/fctest-sandbox" = "sandbox", "Consultologist/fctest-content" = "content" }
+binds = ["/home/fctest-build/Projects"]
+read_only_binds = {}
+
+[content_repositories]
+"Consultologist/fctest-content" = "/home/fctest-build/Projects/fctest-content"
+
+[notify]
+method = "none"
+
+[doctor]
+checks = [
+  { name = "Playwright browser", command = "ls -d /opt/ms-playwright/chromium_headless_shell-1255", fix = "copy chromium_headless_shell-1255 from the laptop into /opt/ms-playwright, root-owned (Playwright 1.65.1, the template's PLAYWRIGHT_BROWSERS_PATH)" },
+]
+
+[paths]
+state = "/home/fctest-driver/.local/state/factoryctl"
