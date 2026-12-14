@@ -13,6 +13,12 @@ public class GreetingTests
     [Fact]
     public void WelcomesByName() => Assert.Equal("Welcome, factoryctl!", Greeting.Welcome("factoryctl"));
 
+    [Fact]
+    public void ShoutsByName() => Assert.Equal("HELLO, FACTORYCTL!", Greeting.Shout("factoryctl"));
+
+    [Fact]
+    public void ShoutsAnEmptyName() => Assert.Equal("HELLO, !", Greeting.Shout(""));
+
     [Theory]
     [InlineData("en", "Hello, factoryctl!")]
     [InlineData("fr", "Bonjour, factoryctl!")]
