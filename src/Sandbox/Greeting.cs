@@ -8,4 +8,25 @@ public static class Greeting
 
     /// <summary>Returns a farewell for <paramref name="name"/>.</summary>
     public static string Farewell(string name) => $"Goodbye, {name}!";
+
+    /// <summary>
+    /// Returns a greeting for <paramref name="name"/> in the language named by
+    /// <paramref name="language"/>: an ISO 639-1 code (<c>en</c>, <c>fr</c>, <c>es</c> or
+    /// <c>de</c>), in any case.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="language"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="language"/> is not a known language.</exception>
+    public static string InLanguage(string name, string language)
+    {
+        ArgumentNullException.ThrowIfNull(language);
+
+        return language.ToLowerInvariant() switch
+        {
+            "en" => For(name),
+            "fr" => $"Bonjour, {name}!",
+            "es" => $"Hola, {name}!",
+            "de" => $"Hallo, {name}!",
+            _ => throw new ArgumentException($"Unknown language '{language}'.", nameof(language)),
+        };
+    }
 }
