@@ -9,6 +9,9 @@ public static class Greeting
     /// <summary>Returns a farewell for <paramref name="name"/>.</summary>
     public static string Farewell(string name) => $"Goodbye, {name}!";
 
+    /// <summary>Returns a welcome for <paramref name="name"/>.</summary>
+    public static string Welcome(string name) => $"Welcome, {name}!";
+
     /// <summary>
     /// Returns a greeting for <paramref name="name"/> in the language named by
     /// <paramref name="language"/>: an ISO 639-1 code (<c>en</c>, <c>fr</c>, <c>es</c> or
