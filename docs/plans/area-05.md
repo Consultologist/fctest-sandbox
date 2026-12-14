@@ -9,7 +9,8 @@ written in words (for example `"Hello, Ada! (three times)"`), with tests for 1 a
 1. A `PackageReference` to `Humanizer` in `src/Sandbox/Sandbox.csproj`, and
    `Greeting.Count(string name, int times)` in `src/Sandbox/Greeting.cs`, beside `Shout`, with an
    XML doc comment: `For(name)`, a space, and `times` in words with the noun "time" in
-   parentheses, built by Humanizer's `ToQuantity(times, ShowQuantityAs.Words)`.
+   parentheses, built by Humanizer's `ToWords` (in English) and `ToQuantity` (for "time" or
+   "times").
 2. Tests in `tests/Sandbox.Tests/GreetingTests.cs`, beside the `Shout` tests: `CountsOnce`,
    asserting `"Hello, factoryctl! (one time)"`, and `CountsThreeTimes`, asserting
    `"Hello, factoryctl! (three times)"`.
