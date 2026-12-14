@@ -19,6 +19,13 @@ public class GreetingTests
     [Fact]
     public void ShoutsAnEmptyName() => Assert.Equal("HELLO, !", Greeting.Shout(""));
 
+    [Fact]
+    public void CountsOnce() => Assert.Equal("Hello, factoryctl! (one time)", Greeting.Count("factoryctl", 1));
+
+    [Fact]
+    public void CountsThreeTimes() =>
+        Assert.Equal("Hello, factoryctl! (three times)", Greeting.Count("factoryctl", 3));
+
     [Theory]
     [InlineData("en", "Hello, factoryctl!")]
     [InlineData("fr", "Bonjour, factoryctl!")]
