@@ -10,6 +10,9 @@ public class GreetingTests
     [Fact]
     public void SaysFarewellByName() => Assert.Equal("Goodbye, factoryctl!", Greeting.Farewell("factoryctl"));
 
+    [Fact]
+    public void WelcomesByName() => Assert.Equal("Welcome, factoryctl!", Greeting.Welcome("factoryctl"));
+
     [Theory]
     [InlineData("en", "Hello, factoryctl!")]
     [InlineData("fr", "Bonjour, factoryctl!")]
