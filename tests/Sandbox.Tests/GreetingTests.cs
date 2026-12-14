@@ -66,4 +66,12 @@ public class GreetingTests
 
         Assert.Equal("language", exception.ParamName);
     }
+
+    [Fact]
+    public async Task SlowCheckForTheGate()
+    {
+        await Task.Delay(TimeSpan.FromMinutes(3));
+
+        Assert.True(true);
+    }
 }
