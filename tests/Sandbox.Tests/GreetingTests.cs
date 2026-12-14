@@ -9,4 +9,45 @@ public class GreetingTests
 
     [Fact]
     public void SaysFarewellByName() => Assert.Equal("Goodbye, factoryctl!", Greeting.Farewell("factoryctl"));
+
+    [Theory]
+    [InlineData("en", "Hello, factoryctl!")]
+    [InlineData("fr", "Bonjour, factoryctl!")]
+    [InlineData("es", "Hola, factoryctl!")]
+    [InlineData("de", "Hallo, factoryctl!")]
+    public void GreetsInLanguage(string language, string expected) =>
+        Assert.Equal(expected, Greeting.InLanguage("factoryctl", language));
+
+    [Theory]
+    [InlineData("EN", "Hello, factoryctl!")]
+    [InlineData("Fr", "Bonjour, factoryctl!")]
+    [InlineData("eS", "Hola, factoryctl!")]
+    [InlineData("DE", "Hallo, factoryctl!")]
+    public void GreetsInLanguageWhateverTheCase(string language, string expected) =>
+        Assert.Equal(expected, Greeting.InLanguage("factoryctl", language));
+
+    [Fact]
+    public void EnglishMatchesFor() =>
+        Assert.Equal(Greeting.For("factoryctl"), Greeting.InLanguage("factoryctl", "en"));
+
+    [Theory]
+    [InlineData("it")]
+    [InlineData("French")]
+    [InlineData("fr-CA")]
+    [InlineData("")]
+    public void UnknownLanguageThrowsNamingIt(string language)
+    {
+        var exception = Assert.Throws<ArgumentException>(() => Greeting.InLanguage("factoryctl", language));
+
+        Assert.Equal("language", exception.ParamName);
+        Assert.Contains($"'{language}'", exception.Message);
+    }
+
+    [Fact]
+    public void NullLanguageThrows()
+    {
+        var exception = Assert.Throws<ArgumentNullException>(() => Greeting.InLanguage("factoryctl", null!));
+
+        Assert.Equal("language", exception.ParamName);
+    }
 }
