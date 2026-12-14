@@ -1,8 +1,13 @@
+using System.Globalization;
+using Humanizer;
+
 namespace Sandbox;
 
 /// <summary>A tiny piece of code for factoryctl's test build to work on.</summary>
 public static class Greeting
 {
+    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en");
+
     /// <summary>Returns a greeting for <paramref name="name"/>.</summary>
     public static string For(string name) => $"Hello, {name}!";
 
@@ -14,6 +19,13 @@ public static class Greeting
 
     /// <summary>Returns the greeting for <paramref name="name"/> in upper case.</summary>
     public static string Shout(string name) => For(name).ToUpperInvariant();
+
+    /// <summary>
+    /// Returns a greeting for <paramref name="name"/> followed by <paramref name="times"/> written
+    /// in English words, for example <c>Hello, Ada! (three times)</c>.
+    /// </summary>
+    public static string Count(string name, int times) =>
+        $"{For(name)} ({times.ToWords(English)} {"time".ToQuantity(times, ShowQuantityAs.None)})";
 
     /// <summary>
     /// Returns a greeting for <paramref name="name"/> in the language named by
