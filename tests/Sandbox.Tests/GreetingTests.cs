@@ -16,6 +16,9 @@ public class GreetingTests
     [Fact]
     public void ShoutsByName() => Assert.Equal("HELLO, FACTORYCTL!", Greeting.Shout("factoryctl"));
 
+    [Fact]
+    public void ShoutsAnEmptyName() => Assert.Equal("HELLO, !", Greeting.Shout(""));
+
     [Theory]
     [InlineData("en", "Hello, factoryctl!")]
     [InlineData("fr", "Bonjour, factoryctl!")]
