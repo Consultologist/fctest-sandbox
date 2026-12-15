@@ -96,6 +96,19 @@ builds the `"<word>, <name>!"` text, used by every method; and remove area 06's 
 *Tests:* the area branch starts from the updated `fctest-build`, holding every earlier area's
 merge; the gate merges it cleanly in order.
 
+### Area 09: a branch's upstream (factoryctl 0.2.1)
+
+Add `Greeting.Whisper(string name)`, returning the greeting in lower case, with a test. The
+runbook's step 3 no longer says `--no-track`, and no standing rule forbids setting an upstream, as
+before the first run.
+
+*Tests:* the upgrade from 0.2.0 and issue #48 on a real server. The area's first session follows a
+`factoryctl accept config fctest` given after the upgrade: its root step records the format-3
+baseline and lists `checkout/.git/config (rehashed for format 3)`. The session's
+`git worktree add` from `origin/fctest-build` and any `git push -u` add a
+`[branch "fctest-area-09"]` section to the checkout's `.git/config`; the root step's check after
+the session must not stop the build for it (`config_changed`), and the gate merges the area.
+
 ## The operator's checks, during and after the run
 
 Each is a factoryctl behaviour worth seeing once on the real server.
