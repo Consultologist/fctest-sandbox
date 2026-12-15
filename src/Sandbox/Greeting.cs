@@ -22,6 +22,9 @@ public static class Greeting
     /// <summary>Returns the greeting for <paramref name="name"/> in upper case.</summary>
     public static string Shout(string name) => Phrase(Hello, name).ToUpperInvariant();
 
+    /// <summary>Returns the greeting for <paramref name="name"/> in lower case.</summary>
+    public static string Whisper(string name) => Phrase(Hello, name).ToLowerInvariant();
+
     /// <summary>
     /// Returns a greeting for <paramref name="name"/> followed by <paramref name="times"/> written
     /// in English words, for example <c>Hello, Ada! (three times)</c>.
