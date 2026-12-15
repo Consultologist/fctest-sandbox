@@ -24,4 +24,14 @@ jobs:
       # Chromium's headless shell, the browser the browser tests use (the build server has it
       # root-owned at the folder PLAYWRIGHT_BROWSERS_PATH names instead).
       - run: pwsh tests/Sandbox.BrowserTests/bin/Debug/net10.0/playwright.ps1 install --with-deps chromium --only-shell
-      - run: dotnet test --nologo --no-build
+      - run: dotnet test --nologo --no-build --logger trx --results-directory TestResults
+      # The number of tests that ran, in the job's summary (fctest area 07, the owner's change:
+      # this folder is a protected path, so no session may make it).
+      - if: always()
+        shell: pwsh
+        run: |
+          $total = 0
+          Get-ChildItem TestResults -Filter *.trx | ForEach-Object {
+            $total += [int]([xml](Get-Content $_.FullName)).TestRun.ResultSummary.Counters.executed
+          }
+          "Tests that ran: $total" >> $env:GITHUB_STEP_SUMMARY
