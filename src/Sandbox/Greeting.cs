@@ -6,26 +6,28 @@ namespace Sandbox;
 /// <summary>A tiny piece of code for factoryctl's test build to work on.</summary>
 public static class Greeting
 {
+    private const string Hello = "Hello";
+
     private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en");
 
     /// <summary>Returns a greeting for <paramref name="name"/>.</summary>
-    public static string For(string name) => $"Hello, {name}!";
+    public static string For(string name) => Phrase(Hello, name);
 
     /// <summary>Returns a farewell for <paramref name="name"/>.</summary>
-    public static string Farewell(string name) => $"Goodbye, {name}!";
+    public static string Farewell(string name) => Phrase("Goodbye", name);
 
     /// <summary>Returns a welcome for <paramref name="name"/>.</summary>
-    public static string Welcome(string name) => $"Welcome, {name}!";
+    public static string Welcome(string name) => Phrase("Welcome", name);
 
     /// <summary>Returns the greeting for <paramref name="name"/> in upper case.</summary>
-    public static string Shout(string name) => For(name).ToUpperInvariant();
+    public static string Shout(string name) => Phrase(Hello, name).ToUpperInvariant();
 
     /// <summary>
     /// Returns a greeting for <paramref name="name"/> followed by <paramref name="times"/> written
     /// in English words, for example <c>Hello, Ada! (three times)</c>.
     /// </summary>
     public static string Count(string name, int times) =>
-        $"{For(name)} ({times.ToWords(English)} {"time".ToQuantity(times, ShowQuantityAs.None)})";
+        $"{Phrase(Hello, name)} ({times.ToWords(English)} {"time".ToQuantity(times, ShowQuantityAs.None)})";
 
     /// <summary>
     /// Returns a greeting for <paramref name="name"/> in the language named by
@@ -40,11 +42,14 @@ public static class Greeting
 
         return language.ToLowerInvariant() switch
         {
-            "en" => For(name),
-            "fr" => $"Bonjour, {name}!",
-            "es" => $"Hola, {name}!",
-            "de" => $"Hallo, {name}!",
+            "en" => Phrase(Hello, name),
+            "fr" => Phrase("Bonjour", name),
+            "es" => Phrase("Hola", name),
+            "de" => Phrase("Hallo", name),
             _ => throw new ArgumentException($"Unknown language '{language}'.", nameof(language)),
         };
     }
+
+    /// <summary>Builds the text every greeting shares: <c>&lt;word&gt;, &lt;name&gt;!</c>.</summary>
+    private static string Phrase(string word, string name) => $"{word}, {name}!";
 }
