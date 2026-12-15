@@ -68,10 +68,5 @@ public class GreetingTests
     }
 
     [Fact]
-    public async Task SlowCheckForTheGate()
-    {
-        await Task.Delay(TimeSpan.FromMinutes(3));
-
-        Assert.True(true);
-    }
+    public void SlowCheckForTheGate() => Assert.True(true);
 }
