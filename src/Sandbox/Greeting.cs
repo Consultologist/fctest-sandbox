@@ -1,8 +1,55 @@
+using System.Globalization;
+using Humanizer;
+
 namespace Sandbox;
 
 /// <summary>A tiny piece of code for factoryctl's test build to work on.</summary>
 public static class Greeting
 {
+    private const string Hello = "Hello";
+
+    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en");
+
     /// <summary>Returns a greeting for <paramref name="name"/>.</summary>
-    public static string For(string name) => $"Hello, {name}!";
+    public static string For(string name) => Phrase(Hello, name);
+
+    /// <summary>Returns a farewell for <paramref name="name"/>.</summary>
+    public static string Farewell(string name) => Phrase("Goodbye", name);
+
+    /// <summary>Returns a welcome for <paramref name="name"/>.</summary>
+    public static string Welcome(string name) => Phrase("Welcome", name);
+
+    /// <summary>Returns the greeting for <paramref name="name"/> in upper case.</summary>
+    public static string Shout(string name) => Phrase(Hello, name).ToUpperInvariant();
+
+    /// <summary>
+    /// Returns a greeting for <paramref name="name"/> followed by <paramref name="times"/> written
+    /// in English words, for example <c>Hello, Ada! (three times)</c>.
+    /// </summary>
+    public static string Count(string name, int times) =>
+        $"{Phrase(Hello, name)} ({times.ToWords(English)} {"time".ToQuantity(times, ShowQuantityAs.None)})";
+
+    /// <summary>
+    /// Returns a greeting for <paramref name="name"/> in the language named by
+    /// <paramref name="language"/>: an ISO 639-1 code (<c>en</c>, <c>fr</c>, <c>es</c> or
+    /// <c>de</c>), in any case.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="language"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="language"/> is not a known language.</exception>
+    public static string InLanguage(string name, string language)
+    {
+        ArgumentNullException.ThrowIfNull(language);
+
+        return language.ToLowerInvariant() switch
+        {
+            "en" => Phrase(Hello, name),
+            "fr" => Phrase("Bonjour", name),
+            "es" => Phrase("Hola", name),
+            "de" => Phrase("Hallo", name),
+            _ => throw new ArgumentException($"Unknown language '{language}'.", nameof(language)),
+        };
+    }
+
+    /// <summary>Builds the text every greeting shares: <c>&lt;word&gt;, &lt;name&gt;!</c>.</summary>
+    private static string Phrase(string word, string name) => $"{word}, {name}!";
 }
