@@ -34,6 +34,18 @@ public static class Greeting
     }
 
     /// <summary>
+    /// Returns the greeting for <paramref name="name"/> with its characters in reverse order,
+    /// for example <c>!adA ,olleH</c>.
+    /// </summary>
+    public static string Backwards(string name)
+    {
+        var characters = Phrase(Hello, name).ToCharArray();
+        Array.Reverse(characters);
+
+        return new string(characters);
+    }
+
+    /// <summary>
     /// Returns a greeting for <paramref name="name"/> followed by <paramref name="times"/> written
     /// in English words, for example <c>Hello, Ada! (three times)</c>.
     /// </summary>
