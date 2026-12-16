@@ -47,6 +47,10 @@ You are a Claude Code session started by factoryctl on the build server. The pro
 
 **A whisper.** Add `Greeting.Whisper(string name)`, returning the greeting in lower case (`Greeting.Whisper("Ada")` returns `"hello, ada!"`), with an xUnit test in `tests/Sandbox.Tests`.
 
+### Area 10
+
+**A greeting said twice.** Add `Greeting.Twice(string name)`, returning the greeting twice separated by one space (`Greeting.Twice("Ada")` returns `"Hello, Ada! Hello, Ada!"`), with an xUnit test in `tests/Sandbox.Tests`.
+
 ## Names
 
 | Thing | Name |

@@ -109,6 +109,27 @@ baseline and lists `checkout/.git/config (rehashed for format 3)`. The session's
 `[branch "fctest-area-09"]` section to the checkout's `.git/config`; the root step's check after
 the session must not stop the build for it (`config_changed`), and the gate merges the area.
 
+### Area 10: factoryctl 0.2.2 on a real server
+
+Add `Greeting.Twice(string name)`, returning the greeting twice, with a test. The area itself is
+trivial; it exists to exercise what 0.2.2 changed and what only a run can show.
+
+*Tests:*
+- **The tamper stop before a fast-forward (factoryctl #72):** this pull request changes the
+  runbook, a protected file, on `main`. Leave the server's checkout un-fast-forwarded once and
+  start the run: the driver stops with `tamper` ("… differs from main on GitHub"), because the
+  tamper check runs before housekeeping's fast-forward. Then fast-forward the checkout by hand
+  (factoryctl docs/03, "Bringing the base branch into the integration branch") and run again.
+- **The accepted-baseline line (factoryctl #58):** run `factoryctl accept config fctest` before
+  the run. The log line reads "build user's configuration accepted as the new baseline before the
+  session (HH:MM:SSZ): …", the time being when the root step's reply arrived, before the
+  session's own lines.
+- **GitHub's automatic head-branch deletion (factoryctl #61):** with "Automatically delete head
+  branches" turned on for this repository (the owner's setting), the gate's merge deletes
+  `fctest-area-10`; `factoryctl status fctest` still shows the area `built (PR #n)` and the next
+  run proceeds. Then a pull request from `fctest-build` into `main`, merged: whether the branch
+  ruleset's `deletion` rule keeps `fctest-build` (factoryctl #61's open point, to verify).
+
 ## The operator's checks, during and after the run
 
 Each is a factoryctl behaviour worth seeing once on the real server.
