@@ -51,6 +51,10 @@ You are a Claude Code session started by factoryctl on the build server. The pro
 
 **A greeting said twice.** Add `Greeting.Twice(string name)`, returning the greeting twice separated by one space (`Greeting.Twice("Ada")` returns `"Hello, Ada! Hello, Ada!"`), with an xUnit test in `tests/Sandbox.Tests`.
 
+### Area 11
+
+**A greeting backwards.** Add `Greeting.Backwards(string name)`, returning the greeting with its characters in reverse order (`Greeting.Backwards("Ada")` returns `"!adA ,olleH"`), with an xUnit test in `tests/Sandbox.Tests`.
+
 ## Names
 
 | Thing | Name |
