@@ -20,6 +20,12 @@ public class GreetingTests
     public void ShoutsAnEmptyName() => Assert.Equal("HELLO, !", Greeting.Shout(""));
 
     [Fact]
+    public void WhispersByName() => Assert.Equal("hello, ada!", Greeting.Whisper("Ada"));
+
+    [Fact]
+    public void GreetsTwiceByName() => Assert.Equal("Hello, Ada! Hello, Ada!", Greeting.Twice("Ada"));
+
+    [Fact]
     public void CountsOnce() => Assert.Equal("Hello, factoryctl! (one time)", Greeting.Count("factoryctl", 1));
 
     [Fact]
