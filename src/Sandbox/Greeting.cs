@@ -25,6 +25,14 @@ public static class Greeting
     /// <summary>Returns the greeting for <paramref name="name"/> in lower case.</summary>
     public static string Whisper(string name) => Phrase(Hello, name).ToLowerInvariant();
 
+    /// <summary>Returns the greeting for <paramref name="name"/> twice, separated by one space.</summary>
+    public static string Twice(string name)
+    {
+        var greeting = Phrase(Hello, name);
+
+        return $"{greeting} {greeting}";
+    }
+
     /// <summary>
     /// Returns a greeting for <paramref name="name"/> followed by <paramref name="times"/> written
     /// in English words, for example <c>Hello, Ada! (three times)</c>.
