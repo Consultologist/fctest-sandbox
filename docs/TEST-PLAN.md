@@ -130,6 +130,24 @@ trivial; it exists to exercise what 0.2.2 changed and what only a run can show.
   run proceeds. Then a pull request from `fctest-build` into `main`, merged: whether the branch
   ruleset's `deletion` rule keeps `fctest-build` (factoryctl #61's open point, to verify).
 
+### Area 12: the superpowers skills in a session (factoryctl #74)
+
+Add `Sandbox.Text.Slug.From(string text)` in a new folder, `src/Sandbox/Text`, and
+`Greeting.Slug(string name)` on top of it, with tests in a matching test folder. The runbook asks
+the session to use three superpowers skills: `writing-plans`, `test-driven-development` and
+`verification-before-completion`.
+
+*Tests:*
+- **A skill called through the guard:** the session log has `Skill` tool uses naming those
+  skills, and no guard refusal of them. From `ubuntu`:
+  `sudo -u fctest-driver bash -c 'grep -o "\"name\":\"Skill\",\"input\":{[^}]*}" ~/.local/state/factoryctl/fctest/logs/area-12-*.jsonl'`.
+- **Unattended:** no skill waits for an answer. The session ends with exit 0 and a ready pull
+  request, and any choice a skill asked for is under *Decisions made during build*.
+- **The plan where the runbook says:** `docs/plans/area-12.md`, as the branch's first commit, not
+  the skill's default folder.
+- **Not tested here:** the csharp-lsp plugin. Its `LSP` tool is refused by factoryctl 0.2.2's
+  guard, and `csharp-ls` is not installed; that waits for factoryctl 0.3.0.
+
 ## The operator's checks, during and after the run
 
 Each is a factoryctl behaviour worth seeing once on the real server.
