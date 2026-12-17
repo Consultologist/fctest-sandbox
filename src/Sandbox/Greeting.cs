@@ -46,6 +46,12 @@ public static class Greeting
     }
 
     /// <summary>
+    /// Returns the greeting for <paramref name="name"/> as a URL slug, for example
+    /// <c>hello-ada</c>.
+    /// </summary>
+    public static string Slug(string name) => Text.Slug.From(Phrase(Hello, name));
+
+    /// <summary>
     /// Returns a greeting for <paramref name="name"/> followed by <paramref name="times"/> written
     /// in English words, for example <c>Hello, Ada! (three times)</c>.
     /// </summary>
