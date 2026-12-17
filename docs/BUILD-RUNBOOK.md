@@ -55,6 +55,23 @@ You are a Claude Code session started by factoryctl on the build server. The pro
 
 **A greeting backwards.** Add `Greeting.Backwards(string name)`, returning the greeting with its characters in reverse order (`Greeting.Backwards("Ada")` returns `"!adA ,olleH"`), with an xUnit test in `tests/Sandbox.Tests`.
 
+### Area 12
+
+**A slug, in its own folder.** Add `Sandbox.Text.Slug.From(string text)` in a new file `src/Sandbox/Text/Slug.cs`, returning a URL slug: lower case, accents removed, every run of characters other than `a`-`z` and `0`-`9` turned into one `-`, and no `-` at either end.
+
+| Input | Result |
+|---|---|
+| `"Hello, World!"` | `"hello-world"` |
+| `"  Ada   Lovelace  "` | `"ada-lovelace"` |
+| `"Crème brûlée"` | `"creme-brulee"` |
+| `"C# & .NET 10"` | `"c-net-10"` |
+| `"!!!"`, `""` | `ArgumentException` (nothing left) |
+| `null` | `ArgumentNullException` |
+
+Then add `Greeting.Slug(string name)`, the greeting as a slug (`Greeting.Slug("Ada")` returns `"hello-ada"`), built on `Slug.From`. The tests go in `tests/Sandbox.Tests/Text/SlugTests.cs` (every row above) and `tests/Sandbox.Tests/GreetingTests.cs`.
+
+**Use the superpowers skills for this area** (the plugin is installed): `superpowers:writing-plans` for step 4, saving the plan at `docs/plans/area-12.md`, not the skill's default folder; `superpowers:test-driven-development` for each task of step 5; and `superpowers:verification-before-completion` before step 7. Nobody answers questions during the session: where a skill asks for a choice or an approval, take the choice the skill recommends, record it under *Decisions made during build*, and carry on. Build the plan yourself, task by task; do not use `superpowers:brainstorming`.
+
 ## Names
 
 | Thing | Name |
