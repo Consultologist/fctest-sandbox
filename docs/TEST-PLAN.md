@@ -96,6 +96,58 @@ builds the `"<word>, <name>!"` text, used by every method; and remove area 06's 
 *Tests:* the area branch starts from the updated `fctest-build`, holding every earlier area's
 merge; the gate merges it cleanly in order.
 
+### Area 09: a branch's upstream (factoryctl 0.2.1)
+
+Add `Greeting.Whisper(string name)`, returning the greeting in lower case, with a test. The
+runbook's step 3 no longer says `--no-track`, and no standing rule forbids setting an upstream, as
+before the first run.
+
+*Tests:* the upgrade from 0.2.0 and issue #48 on a real server. The area's first session follows a
+`factoryctl accept config fctest` given after the upgrade: its root step records the format-3
+baseline and lists `checkout/.git/config (rehashed for format 3)`. The session's
+`git worktree add` from `origin/fctest-build` and any `git push -u` add a
+`[branch "fctest-area-09"]` section to the checkout's `.git/config`; the root step's check after
+the session must not stop the build for it (`config_changed`), and the gate merges the area.
+
+### Area 10: factoryctl 0.2.2 on a real server
+
+Add `Greeting.Twice(string name)`, returning the greeting twice, with a test. The area itself is
+trivial; it exists to exercise what 0.2.2 changed and what only a run can show.
+
+*Tests:*
+- **The tamper stop before a fast-forward (factoryctl #72):** this pull request changes the
+  runbook, a protected file, on `main`. Leave the server's checkout un-fast-forwarded once and
+  start the run: the driver stops with `tamper` ("… differs from main on GitHub"), because the
+  tamper check runs before housekeeping's fast-forward. Then fast-forward the checkout by hand
+  (factoryctl docs/03, "Bringing the base branch into the integration branch") and run again.
+- **The accepted-baseline line (factoryctl #58):** run `factoryctl accept config fctest` before
+  the run. The log line reads "build user's configuration accepted as the new baseline before the
+  session (HH:MM:SSZ): …", the time being when the root step's reply arrived, before the
+  session's own lines.
+- **GitHub's automatic head-branch deletion (factoryctl #61):** with "Automatically delete head
+  branches" turned on for this repository (the owner's setting), the gate's merge deletes
+  `fctest-area-10`; `factoryctl status fctest` still shows the area `built (PR #n)` and the next
+  run proceeds. Then a pull request from `fctest-build` into `main`, merged: whether the branch
+  ruleset's `deletion` rule keeps `fctest-build` (factoryctl #61's open point, to verify).
+
+### Area 12: the superpowers skills in a session (factoryctl #74)
+
+Add `Sandbox.Text.Slug.From(string text)` in a new folder, `src/Sandbox/Text`, and
+`Greeting.Slug(string name)` on top of it, with tests in a matching test folder. The runbook asks
+the session to use three superpowers skills: `writing-plans`, `test-driven-development` and
+`verification-before-completion`.
+
+*Tests:*
+- **A skill called through the guard:** the session log has `Skill` tool uses naming those
+  skills, and no guard refusal of them. From `ubuntu`:
+  `sudo -u fctest-driver bash -c 'grep -o "\"name\":\"Skill\",\"input\":{[^}]*}" ~/.local/state/factoryctl/fctest/logs/area-12-*.jsonl'`.
+- **Unattended:** no skill waits for an answer. The session ends with exit 0 and a ready pull
+  request, and any choice a skill asked for is under *Decisions made during build*.
+- **The plan where the runbook says:** `docs/plans/area-12.md`, as the branch's first commit, not
+  the skill's default folder.
+- **Not tested here:** the csharp-lsp plugin. `csharp-ls` is installed, but factoryctl 0.2.2's
+  guard refuses the `LSP` tool; that waits for factoryctl 0.3.0 (factoryctl #76).
+
 ## The operator's checks, during and after the run
 
 Each is a factoryctl behaviour worth seeing once on the real server.
