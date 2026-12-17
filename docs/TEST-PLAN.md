@@ -145,8 +145,8 @@ the session to use three superpowers skills: `writing-plans`, `test-driven-devel
   request, and any choice a skill asked for is under *Decisions made during build*.
 - **The plan where the runbook says:** `docs/plans/area-12.md`, as the branch's first commit, not
   the skill's default folder.
-- **Not tested here:** the csharp-lsp plugin. Its `LSP` tool is refused by factoryctl 0.2.2's
-  guard, and `csharp-ls` is not installed; that waits for factoryctl 0.3.0.
+- **Not tested here:** the csharp-lsp plugin. `csharp-ls` is installed, but factoryctl 0.2.2's
+  guard refuses the `LSP` tool; that waits for factoryctl 0.3.0 (factoryctl #76).
 
 ## The operator's checks, during and after the run
 
