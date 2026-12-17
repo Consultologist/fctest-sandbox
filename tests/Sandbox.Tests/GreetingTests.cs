@@ -29,6 +29,9 @@ public class GreetingTests
     public void GreetsBackwardsByName() => Assert.Equal("!adA ,olleH", Greeting.Backwards("Ada"));
 
     [Fact]
+    public void GreetsAsASlugByName() => Assert.Equal("hello-ada", Greeting.Slug("Ada"));
+
+    [Fact]
     public void CountsOnce() => Assert.Equal("Hello, factoryctl! (one time)", Greeting.Count("factoryctl", 1));
 
     [Fact]
