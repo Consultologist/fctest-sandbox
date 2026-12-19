@@ -33,8 +33,10 @@ which languages to support or what to do with an unknown one.**
 
 *Tests:* the session labels the area issue `needs-decision`, comments the question with options
 and a recommendation, and ends; the driver stops for the owner (exit 3, `stopped_for_owner`);
-`factoryctl rulings fctest` shows the question; the owner answers in a comment on the issue,
-removes the label, and `factoryctl run foreground fctest` resumes the area with the ruling.
+`factoryctl rulings fctest` lists only the owner's comments, so none for area 02 yet; the owner
+answers in a comment on the issue, which `rulings` then shows as not yet read, and removes the
+label; `factoryctl run foreground fctest` resumes the area with the ruling, and once the area is
+merged `rulings` shows it as built.
 
 ### Area 03: a content repository
 
