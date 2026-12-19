@@ -2,12 +2,16 @@
 #
 # This copy is only the source. factoryctl reads the root-owned copy on the build server, never
 # this one, so a session that edits this file changes nothing. Install it (after filling in
-# <owner-login>) with:
+# <owner-login> and <session-account>) with:
 #
 #   sudo factoryctl init config file fctest factoryctl/fctest.toml
 #
+# Then approve each new area's plan, once it is merged into main (it fills in [areas.plans]):
+#
+#   sudo factoryctl add plan fctest 13 docs/plans/area-13.md
+#
 # It holds no secret: the tokens and keys go into /etc/factoryctl/credentials/fctest/ on the server.
-format = 1
+format = 3
 
 [accounts]
 build = { user = "fctest-build", home = "/home/fctest-build" }
@@ -17,19 +21,28 @@ driver = { user = "fctest-driver", home = "/home/fctest-driver" }
 title = "factoryctl test build"
 repository = "Consultologist/fctest-sandbox"
 checkout = "/home/fctest-build/Projects/fctest-sandbox"
+deploy_key = "sandbox"
 worktrees = "/home/fctest-build/Projects/fctest-sandbox-worktrees"
 base_branch = "main"
+stop_on_base_change = true
 runbook = "docs/BUILD-RUNBOOK.md"
 
 [areas]
-ids = ["00", "01", "02", "03", "04", "05", "06", "07", "08"]
+ids = ["00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16"]
 issue_title_prefix = "fctest build, area {area}:"
+issues_by = "owner"
+plans_by = "owner"
+stop_on_plan_change = true
+
+# Filled in by `add plan`; only an unbuilt area needs an entry.
+[areas.plans]
 
 [labels]
 needs_decision = "needs-decision"
 
 [gate]
 owner = "<owner-login>"
+session_account = "<session-account>"
 required_checks = ["test"]
 accepted_conclusions = ["success", "skipped", "neutral"]
 merge_method = "merge"
@@ -44,28 +57,30 @@ extra = []
 
 [guard]
 forbid_commands = []
-plugins = []
+plugins = ["superpowers@claude-plugins-official", "csharp-lsp@claude-plugins-official"]
+skills_refused = ["superpowers:brainstorming"]
 
 [sessions]
 max_sessions = 3
 wait_minutes = 30
+limit_wait_hours = 24
 claude_args = []
+stop_on_skill_choice = false
 
 [home]
-credentials = ["claude-token", "gh-token", "signing-key", "ssh-sandbox", "ssh-content"]
-deploy_keys = { "Consultologist/fctest-sandbox" = "sandbox", "Consultologist/fctest-content" = "content" }
 binds = ["/home/fctest-build/Projects"]
 read_only_binds = {}
+playwright_browsers_path = "/opt/ms-playwright"
 
 [content_repositories]
-"Consultologist/fctest-content" = "/home/fctest-build/Projects/fctest-content"
+"Consultologist/fctest-content" = { checkout = "/home/fctest-build/Projects/fctest-content", deploy_key = "content" }
 
 [notify]
 method = "none"
 
 [doctor]
 checks = [
-  { name = "Playwright browser", command = "ls -d /opt/ms-playwright/chromium_headless_shell-1255", fix = "copy chromium_headless_shell-1255 from the laptop into /opt/ms-playwright, root-owned (Playwright 1.65.1, the template's PLAYWRIGHT_BROWSERS_PATH)" },
+  { name = "playwright-browser", command = "ls -d /opt/ms-playwright/chromium_headless_shell-1255", fix = "copy chromium_headless_shell-1255 from the laptop into /opt/ms-playwright, root-owned (Playwright 1.65.1)" },
 ]
 
 [paths]
