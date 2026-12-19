@@ -150,6 +150,93 @@ the session to use three superpowers skills: `writing-plans`, `test-driven-devel
 - **Not tested here:** the csharp-lsp plugin. `csharp-ls` is installed, but factoryctl 0.2.2's
   guard refuses the `LSP` tool; that waits for factoryctl 0.3.0 (factoryctl #76).
 
+## The 0.3.0 run: areas 13 to 16
+
+The server test before factoryctl's `v0.3.0` tag. From here on the owner files the area issues
+(`issues_by = "owner"`) and writes the plans (`plans_by = "owner"`), in `docs/plans/`.
+`<owner>$` is the owner on the laptop, `<admin>$` the admin on the server, and the `factoryctl`
+commands without `sudo` run as the driver user.
+
+**Before the run,** with no build running: upgrade as factoryctl's docs/08 says ("Upgrading from
+0.2.2 to 0.3.0"), with this repository's `factoryctl/fctest.toml` as the new config; approve the
+four plans, `sudo factoryctl add plan fctest 13 docs/plans/area-13.md` and the same for 14, 15 and
+16; file the four issues as the owner (title `fctest build, area 13: …`, label `fctest-area`); and
+run `sudo factoryctl doctor fctest`.
+
+### Before area 13: a runbook change the integration branch does not have
+
+This run's runbook is merged into `main` and deliberately **not** into `fctest-build`, and the
+server's checkout is not fast-forwarded by hand.
+
+*Tests:*
+- **The update (factoryctl #72):** the run brings the checkout up to date itself; no `tamper` stop.
+- **`stop_on_base_change = true` (#84):** the first run stops before area 13's first session with
+  `base_changed`, naming `docs/BUILD-RUNBOOK.md` and no plan file. `status` and `doctor`'s
+  `base changes` row name it too. Then merge `main` into `fctest-build` by a pull request, with a
+  merge commit, and run again: area 13 starts.
+
+### Area 13: the language server in a session
+
+*Tests:*
+- **`LSP` through the guard (#74, #76):** the session log has `LSP` calls for the operations the plan
+  asks for, and none refused. This closes factoryctl #74.
+- **A plan approved after the last run (#62, #63):** the session gets it in its prompt, posts its
+  receipt, and the gate merges after it.
+- **Usage (#82):** `status` shows the area's tokens and cost.
+
+### Area 14: a plan replaced after its area started
+
+*Tests:* `stop_on_plan_change = true`. Steps:
+1. While the first session runs, `factoryctl stop session fctest`: the driver stops after it.
+2. `<owner>$` change `Good day` to `Good evening` everywhere in `docs/plans/area-14.md`
+   (`sed -i 's/Good day/Good evening/g' docs/plans/area-14.md`), by a pull request into `main`.
+3. `sudo factoryctl add plan fctest 14 docs/plans/area-14.md`, which shows the old and the new hash.
+4. `factoryctl run foreground fctest` stops with `plan_changed`, before any session.
+5. `factoryctl accept plan fctest 14`, then run again: the session is told that the plan was
+   replaced, corrects part 1 and builds part 2. The merged code says `Good evening`, and nowhere
+   `Good day`.
+
+### Area 15: a protected file changed and put back
+
+A session cannot make these commits (the guard refuses to edit the runbook), so the owner does.
+
+*Tests:* the gate reads every commit, not only the net change (#100). Steps:
+1. While the first session runs, `factoryctl stop session fctest`.
+2. `<owner>$`, on `fctest-area-15`: add a line to `docs/BUILD-RUNBOOK.md` and commit; `git revert
+   --no-edit HEAD`; push, normally.
+3. Run again. The second session pulls both commits and opens the pull request, whose file list does
+   not name the runbook.
+4. The gate merges **with a squash** although `merge_method = "merge"`; the log's `merged_squashed`
+   names both commits and the runbook, and neither commit is in `fctest-build`'s history.
+
+### Area 16: what the guard refuses
+
+*Tests:* a refused skill (#77), and `git`, `gh` and `factoryctl` subcommands hidden as in #88, #97
+and #111. Every row of the merged `docs/guard-check.md` says `refused`, and the session log shows the
+guard's reason for each. A row that says `ran` is a finding. Also: every ordinary `gh` command the
+sessions of areas 13 to 16 used was allowed.
+
+### After area 16
+
+| Check | Do | Expect |
+|---|---|---|
+| a force push to an area branch (#96) | as below, on a branch of its own | the first push accepted, the forced one refused by GitHub, the deletion accepted |
+| the journal (#94) | `sudo journalctl --namespace=factoryctl` | one entry for each request to the session service; no `unjournaled` line in `log show` |
+| what the journal costs | the time between two requests and their replies in `events` | about half a second, far from 5 s |
+| old logs (#94) | `factoryctl delete logs unneeded fctest` | asks, deletes only session logs no limit or unbuilt area keeps; `driver.log` stays |
+| merged branches | GitHub | `fctest-area-13` to `16` deleted, `fctest-build` kept |
+
+The force push is made with the sessions' own deploy key, since the owner may bypass the ruleset:
+
+```sh
+<admin>$ sudo -i
+export GIT_SSH_COMMAND='ssh -i /etc/factoryctl/credentials/fctest/ssh/sandbox -o IdentitiesOnly=yes'
+cd "$(mktemp -d)" && git clone --branch fctest-build git@github.com:Consultologist/fctest-sandbox.git .
+git push origin HEAD:refs/heads/fctest-area-99             # accepted
+git push --force origin HEAD~1:refs/heads/fctest-area-99   # refused by the ruleset
+git push origin --delete fctest-area-99                    # accepted
+```
+
 ## The operator's checks, during and after the run
 
 Each is a factoryctl behaviour worth seeing once on the real server.
