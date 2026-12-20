@@ -19,6 +19,14 @@ public static class Greeting
     /// <summary>Returns a welcome for <paramref name="name"/>.</summary>
     public static string Welcome(string name) => Phrase("Welcome", name);
 
+    /// <summary>
+    /// Returns a formal greeting for <paramref name="name"/> with <paramref name="title"/>, for
+    /// example <c>Good day, Dr Lovelace!</c>. An empty title is left out:
+    /// <c>Good day, Lovelace!</c>.
+    /// </summary>
+    public static string Formal(string title, string name) =>
+        Phrase("Good day", string.IsNullOrEmpty(title) ? name : $"{title} {name}");
+
     /// <summary>Returns the greeting for <paramref name="name"/> in upper case.</summary>
     public static string Shout(string name) => Phrase(Hello, name).ToUpperInvariant();
 
