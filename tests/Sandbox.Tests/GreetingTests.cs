@@ -26,6 +26,48 @@ public class GreetingTests
     public void GreetsTwiceByName() => Assert.Equal("Hello, Ada! Hello, Ada!", Greeting.Twice("Ada"));
 
     [Fact]
+    public void GreetsOnePersonOfAll() => Assert.Equal("Hello, Ada!", Greeting.ForAll(["Ada"]));
+
+    [Fact]
+    public void GreetsTwoPeopleOfAll() => Assert.Equal("Hello, Ada and Grace!", Greeting.ForAll(["Ada", "Grace"]));
+
+    [Fact]
+    public void GreetsThreePeopleOfAll() =>
+        Assert.Equal("Hello, Ada, Grace and Alan!", Greeting.ForAll(["Ada", "Grace", "Alan"]));
+
+    [Fact]
+    public void NoNamesThrowNamingThem()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => Greeting.ForAll([]));
+
+        Assert.Equal("names", exception.ParamName);
+    }
+
+    [Fact]
+    public void NullNamesThrow()
+    {
+        var exception = Assert.Throws<ArgumentNullException>(() => Greeting.ForAll(null!));
+
+        Assert.Equal("names", exception.ParamName);
+    }
+
+    [Fact]
+    public void ReadsTheNamesOnce()
+    {
+        var reads = 0;
+
+        IEnumerable<string> Names()
+        {
+            reads++;
+            yield return "Ada";
+            yield return "Grace";
+        }
+
+        Assert.Equal("Hello, Ada and Grace!", Greeting.ForAll(Names()));
+        Assert.Equal(1, reads);
+    }
+
+    [Fact]
     public void GreetsBackwardsByName() => Assert.Equal("!adA ,olleH", Greeting.Backwards("Ada"));
 
     [Fact]
