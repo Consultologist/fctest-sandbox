@@ -143,5 +143,3 @@ Work through these steps in order. On a resumed session, start at the first step
 In each, commit on the integration branch named below (create it from the repository's default branch if missing) and push it directly. List the commits in the pull request body.
 
 - Consultologist/fctest-content: `fctest-build`
-
-Test line for area 15; reverted in the next commit.
