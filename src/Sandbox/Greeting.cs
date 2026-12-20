@@ -34,6 +34,26 @@ public static class Greeting
     }
 
     /// <summary>
+    /// Returns one greeting for all of <paramref name="names"/>, for example
+    /// <c>Hello, Ada, Grace and Alan!</c>.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="names"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="names"/> is empty.</exception>
+    public static string ForAll(IEnumerable<string> names)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+
+        var all = names.ToList();
+
+        return all.Count switch
+        {
+            0 => throw new ArgumentException("There are no names to greet.", nameof(names)),
+            1 => Phrase(Hello, all[0]),
+            _ => Phrase(Hello, $"{string.Join(", ", all.Take(all.Count - 1))} and {all[^1]}"),
+        };
+    }
+
+    /// <summary>
     /// Returns the greeting for <paramref name="name"/> with its characters in reverse order,
     /// for example <c>!adA ,olleH</c>.
     /// </summary>
