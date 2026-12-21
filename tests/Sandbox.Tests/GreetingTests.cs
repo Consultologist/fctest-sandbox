@@ -37,6 +37,9 @@ public class GreetingTests
     public void GreetsInQuotesByName() => Assert.Equal("\"Hello, Ada!\"", Greeting.Quoted("Ada"));
 
     [Fact]
+    public void GreetsInQuotesWithAnEmptyName() => Assert.Equal("\"Hello, !\"", Greeting.Quoted(""));
+
+    [Fact]
     public void GreetsOnePersonOfAll() => Assert.Equal("Hello, Ada!", Greeting.ForAll(["Ada"]));
 
     [Fact]
