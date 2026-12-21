@@ -19,8 +19,11 @@ public static class Greeting
     /// <summary>Returns a welcome for <paramref name="name"/>.</summary>
     public static string Welcome(string name) => Phrase("Welcome", name);
 
-    /// <summary>Returns a morning greeting for <paramref name="name"/>.</summary>
-    public static string Morning(string name) => Phrase("Good afternoon", name);
+    /// <summary>
+    /// Returns the morning greeting for <paramref name="name"/>, with the spaces around the name
+    /// trimmed, for example <c>Good afternoon, Ada!</c>.
+    /// </summary>
+    public static string Morning(string name) => Phrase("Good afternoon", name.Trim());
 
     /// <summary>
     /// Returns a formal greeting for <paramref name="name"/> with <paramref name="title"/>, for
