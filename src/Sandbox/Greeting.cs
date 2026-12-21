@@ -42,6 +42,12 @@ public static class Greeting
     }
 
     /// <summary>
+    /// Returns the greeting for <paramref name="name"/> in double quotes, for example
+    /// <c>"Hello, Ada!"</c>.
+    /// </summary>
+    public static string Quoted(string name) => $"\"{Phrase(Hello, name)}\"";
+
+    /// <summary>
     /// Returns one greeting for all of <paramref name="names"/>, for example
     /// <c>Hello, Ada, Grace and Alan!</c>.
     /// </summary>
