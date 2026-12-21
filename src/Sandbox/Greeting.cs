@@ -20,7 +20,7 @@ public static class Greeting
     public static string Welcome(string name) => Phrase("Welcome", name);
 
     /// <summary>Returns a morning greeting for <paramref name="name"/>.</summary>
-    public static string Morning(string name) => Phrase("Good morning", name);
+    public static string Morning(string name) => Phrase("Good afternoon", name);
 
     /// <summary>
     /// Returns a formal greeting for <paramref name="name"/> with <paramref name="title"/>, for

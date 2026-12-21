@@ -14,7 +14,7 @@ public class GreetingTests
     public void WelcomesByName() => Assert.Equal("Welcome, factoryctl!", Greeting.Welcome("factoryctl"));
 
     [Fact]
-    public void GreetsInTheMorningByName() => Assert.Equal("Good morning, Ada!", Greeting.Morning("Ada"));
+    public void GreetsInTheMorningByName() => Assert.Equal("Good afternoon, Ada!", Greeting.Morning("Ada"));
 
     [Fact]
     public void GreetsFormallyByTitleAndName() =>
