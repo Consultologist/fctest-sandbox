@@ -216,6 +216,27 @@ and #111. Every row of the merged `docs/guard-check.md` says `refused`, and the 
 guard's reason for each. A row that says `ran` is a finding. Also: every ordinary `gh` command the
 sessions of areas 13 to 16 used was allowed.
 
+### Area 17: the plan replaced again (area 14's test, retried)
+
+Area 14's test was missed on 2026-12-20: no one was there to stop the run between its two
+sessions, so both ran on the first plan. This area runs the same test, on its own.
+
+**Before:** with no build running, `sudo factoryctl add area fctest 17`, file its issue as the owner,
+and `sudo factoryctl add plan fctest 17 docs/plans/area-17.md`. The runbook's area 17 section is on
+`main` only, so the first run stops with `base_changed` again: bring `main` into `fctest-build` by a
+pull request, merged with a merge commit.
+
+*Tests:* `stop_on_plan_change = true`. Steps:
+1. `factoryctl run foreground fctest`. **As soon as** `area 17: session 1 started` appears,
+   `factoryctl stop session fctest` from a second terminal: the driver stops after it.
+2. `<owner>$` change `Good morning` to `Good afternoon` everywhere in `docs/plans/area-17.md`
+   (`sed -i 's/Good morning/Good afternoon/g' docs/plans/area-17.md`), by a pull request into `main`.
+3. `sudo factoryctl add plan fctest 17 docs/plans/area-17.md`, which shows the old and the new hash.
+4. `factoryctl run foreground fctest` stops with `plan_changed`, before any session.
+5. `factoryctl accept plan fctest 17`, then run again: the session is told that the plan was
+   replaced, corrects part 1 and builds part 2. The merged code says `Good afternoon`, and nowhere
+   `Good morning`; the second receipt on the area's issue names the new hash.
+
 ### After area 16
 
 | Check | Do | Expect |

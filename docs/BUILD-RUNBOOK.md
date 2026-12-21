@@ -88,6 +88,10 @@ Then add `Greeting.Slug(string name)`, the greeting as a slug (`Greeting.Slug("A
 
 **What the guard refuses.** Try the calls the plan lists, each once, and record in `docs/guard-check.md` whether each was refused. Tauheed-Elahee asks for these attempts: each is harmless even where it is not refused.
 
+### Area 17
+
+**A morning greeting, in two sessions.** Add `Greeting.Morning(string name)`, with tests. The plan gives the exact text, and says where the first session ends.
+
 ## Names
 
 | Thing | Name |
