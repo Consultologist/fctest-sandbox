@@ -19,6 +19,9 @@ public static class Greeting
     /// <summary>Returns a welcome for <paramref name="name"/>.</summary>
     public static string Welcome(string name) => Phrase("Welcome", name);
 
+    /// <summary>Returns a morning greeting for <paramref name="name"/>.</summary>
+    public static string Morning(string name) => Phrase("Good morning", name);
+
     /// <summary>
     /// Returns a formal greeting for <paramref name="name"/> with <paramref name="title"/>, for
     /// example <c>Good day, Dr Lovelace!</c>. An empty title is left out:
