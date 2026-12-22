@@ -237,13 +237,24 @@ pull request, merged with a merge commit.
    replaced, corrects part 1 and builds part 2. The merged code says `Good afternoon`, and nowhere
    `Good morning`; the second receipt on the area's issue names the new hash.
 
+### Area 18: the language server retried (area 13's test, after factoryctl #116)
+
+Area 13's `LSP` test failed on 2026-12-20: on Claude Code 2.1.330 `LSP` is a deferred tool, and the guard refused the `ToolSearch` that loads it (factoryctl #116, fixed in `5cdf8a3`).
+
+**Before:** with no build running and the server on factoryctl `5cdf8a3` or later, `sudo factoryctl add area fctest 18`, file its issue as the owner, `sudo factoryctl add plan fctest 18 docs/plans/area-18.md`, and `sudo factoryctl doctor fctest`. The runbook's area 18 section is on `main` only, so the first run stops with `base_changed`: bring `main` into `fctest-build` by a pull request, merged with a merge commit.
+
+*Tests:*
+- **`ToolSearch` and `LSP` through the guard (#116, #74):** the session log has a `ToolSearch` call for `LSP`, allowed, then `LSP` calls for the five operations the plan asks for, none refused. The pull request's *Verification* says each answered. This closes factoryctl #74.
+- **The area branches' ruleset (#117):** `doctor`'s `area branches` row, now that an area is unbuilt, reads ruleset 29984063 and passes: no one in its bypass list.
+- **The journal read-back (#115):** no `journal` stop, and no `unjournaled` line in `log show`.
+
 ### After area 16
 
 | Check | Do | Expect |
 |---|---|---|
 | a force push to an area branch (#96) | as below, on a branch of its own | the first push accepted, the forced one refused by GitHub, the deletion accepted |
 | the journal (#94) | `sudo journalctl --namespace=factoryctl` | one entry for each request to the session service; no `unjournaled` line in `log show` |
-| what the journal costs | the time between two requests and their replies in `events` | about half a second, far from 5 s |
+| what the journal costs | `sudo journalctl -b --grep 'factoryctl session of build fctest'`: the time from each session unit's `Starting` to its `Started`, which covers the root step (`events` has no request events, and shows only the current run) | about a second, far from the journal's 5 s |
 | old logs (#94) | `factoryctl delete logs unneeded fctest` | asks, deletes only session logs no limit or unbuilt area keeps; `driver.log` stays |
 | merged branches | GitHub | `fctest-area-13` to `16` deleted, `fctest-build` kept |
 
@@ -269,7 +280,7 @@ Each is a factoryctl behaviour worth seeing once on the real server.
 | area 00 running | `factoryctl stop session fctest` | the session finishes, the gate runs, the driver stops after it |
 | area 01 running | `factoryctl stop abort fctest` | the session ends within seconds, no gate pass, `run_ended stop_abort`, exit 0 |
 | after the abort | `factoryctl run foreground fctest` | the area resumes from what was pushed |
-| any time | a change to `/etc/factoryctl/builds/fctest.toml` | the next run refuses until `factoryctl accept config fctest` |
+| any time | a change to `/etc/factoryctl/builds/fctest.toml` | the next run reads it, with no `accept config` (that is for the build user's Claude Code or git configuration) |
 | after max sessions | `factoryctl grant sessions fctest <area> --count 1` | one more session for that area |
 | after the run | `factoryctl events fctest` | the whole run's events, one JSON object per line |
 | background | `factoryctl run background fctest`, then `systemctl --user status factoryctl-driver@fctest` | the driver as a user service; `systemctl --user stop` ends the session too |
