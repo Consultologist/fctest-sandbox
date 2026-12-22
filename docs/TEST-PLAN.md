@@ -261,6 +261,12 @@ Area 13's `LSP` test failed on 2026-12-20: on Claude Code 2.1.330 `LSP` is a def
 - **#123:** the run accepts the config, the session starts and ends normally with `--effort high`, and the session log's first line (`"type":"system"`) shows the effort, or doesn't (`grep -o '"effort[^,]*' <log> | head`).
 - **Usage (#82):** `status` shows the area's tokens and cost, to compare with area 18's at the default effort.
 
+*Result (2026-12-22):* built in one session, PR #66 merged as `b90a13b` ($0.98).
+- **#121, the cause confirmed:** the session started in the checkout. `documentSymbol` and `hover` answered for the checkout's `Greeting.cs`; for the same file in the worktree, three `documentSymbol` calls and one `hover` found nothing, with no error. The language server also reported `Humanizer` missing in the checkout, which was never restored. Noted on factoryctl #121.
+- **#123, the level not shown:** the binary has `--effort` (23 matches), and the session ran with `--effort high` and ended normally. The log doesn't show the level: `"per_turn_effort_active":true` is in area 18's log (no flag) too, and `"effort"` is only a slash command's name. Noted on factoryctl #123.
+- **The base change:** the first run stopped with `base_changed` (`docs/BUILD-RUNBOOK.md`); PR #65 brought `main` into `fctest-build`.
+- **Also, `doctor`'s `environments` row (factoryctl #68):** a temporary environment, deployable only from tag `v*`, holding one dummy secret. The row was a `✗` (HTTP 403) until the driver token had **Environments: read** (factoryctl #124), then the `!` it should be: tag ruleset 29520540 keeps `v*`, but doctor cannot see its bypass list. The environment is deleted; the driver token keeps the permission.
+
 ### After area 16
 
 | Check | Do | Expect |
