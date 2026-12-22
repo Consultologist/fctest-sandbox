@@ -237,6 +237,17 @@ pull request, merged with a merge commit.
    replaced, corrects part 1 and builds part 2. The merged code says `Good afternoon`, and nowhere
    `Good morning`; the second receipt on the area's issue names the new hash.
 
+### Area 18: the language server retried (area 13's test, after factoryctl #116)
+
+Area 13's `LSP` test failed on 2026-12-20: on Claude Code 2.1.330 `LSP` is a deferred tool, and the guard refused the `ToolSearch` that loads it (factoryctl #116, fixed in `5cdf8a3`).
+
+**Before:** with no build running and the server on factoryctl `5cdf8a3` or later, `sudo factoryctl add area fctest 18`, file its issue as the owner, `sudo factoryctl add plan fctest 18 docs/plans/area-18.md`, and `sudo factoryctl doctor fctest`. The runbook's area 18 section is on `main` only, so the first run stops with `base_changed`: bring `main` into `fctest-build` by a pull request, merged with a merge commit.
+
+*Tests:*
+- **`ToolSearch` and `LSP` through the guard (#116, #74):** the session log has a `ToolSearch` call for `LSP`, allowed, then `LSP` calls for the five operations the plan asks for, none refused. The pull request's *Verification* says each answered. This closes factoryctl #74.
+- **The area branches' ruleset (#117):** `doctor`'s `area branches` row, now that an area is unbuilt, reads ruleset 29984063 and passes: no one in its bypass list.
+- **The journal read-back (#115):** no `journal` stop, and no `unjournaled` line in `log show`.
+
 ### After area 16
 
 | Check | Do | Expect |
