@@ -21,6 +21,9 @@ public class GreetingTests
         Assert.Equal("Good afternoon, Ada!", Greeting.Morning("  Ada "));
 
     [Fact]
+    public void SaysGoodNightByName() => Assert.Equal("Good night, Ada!", Greeting.Night("Ada"));
+
+    [Fact]
     public void GreetsFormallyByTitleAndName() =>
         Assert.Equal("Good day, Dr Lovelace!", Greeting.Formal("Dr", "Lovelace"));
 

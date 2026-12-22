@@ -26,6 +26,12 @@ public static class Greeting
     public static string Morning(string name) => Phrase("Good afternoon", name.Trim());
 
     /// <summary>
+    /// Returns the good-night greeting for <paramref name="name"/>, for example
+    /// <c>Good night, Ada!</c>.
+    /// </summary>
+    public static string Night(string name) => Phrase("Good night", name);
+
+    /// <summary>
     /// Returns a formal greeting for <paramref name="name"/> with <paramref name="title"/>, for
     /// example <c>Good day, Dr Lovelace!</c>. An empty title is left out:
     /// <c>Good day, Lovelace!</c>.
