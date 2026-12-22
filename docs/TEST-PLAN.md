@@ -248,6 +248,19 @@ Area 13's `LSP` test failed on 2026-12-20: on Claude Code 2.1.330 `LSP` is a def
 - **The area branches' ruleset (#117):** `doctor`'s `area branches` row, now that an area is unbuilt, reads ruleset 29984063 and passes: no one in its bypass list.
 - **The journal read-back (#115):** no `journal` stop, and no `unjournaled` line in `log show`.
 
+### Area 19: the language server from two folders, and the effort flag (factoryctl #121, #123)
+
+**Before:** with no build running:
+- `<admin>$` check that 2.1.330 knows the flag: `strings "$(readlink -f /usr/bin/claude)" | grep -c -- '--effort'` (more than 0).
+- In `/etc/factoryctl/builds/fctest.toml`, `[sessions] claude_args = ["--effort", "high"]` (a config change needs no `accept config`).
+- `sudo factoryctl add area fctest 19`, file its issue as the owner, `sudo factoryctl add plan fctest 19 docs/plans/area-19.md`, `sudo factoryctl doctor fctest`. The first run stops with `base_changed`; bring `main` into `fctest-build` by a pull request with a merge commit.
+- **After the area:** put `claude_args = []` back.
+
+*Tests:*
+- **#121:** the PR's *Verification* says `documentSymbol` answered in the checkout and found nothing in the worktree (the cause confirmed), or answered in both or neither (the cause is elsewhere).
+- **#123:** the run accepts the config, the session starts and ends normally with `--effort high`, and the session log's first line (`"type":"system"`) shows the effort, or doesn't (`grep -o '"effort[^,]*' <log> | head`).
+- **Usage (#82):** `status` shows the area's tokens and cost, to compare with area 18's at the default effort.
+
 ### After area 16
 
 | Check | Do | Expect |
