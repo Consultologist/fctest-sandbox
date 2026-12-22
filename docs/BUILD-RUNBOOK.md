@@ -92,6 +92,10 @@ Then add `Greeting.Slug(string name)`, the greeting as a slug (`Greeting.Slug("A
 
 **A morning greeting, in two sessions.** Add `Greeting.Morning(string name)`, with tests. The plan gives the exact text, and says where the first session ends.
 
+### Area 18
+
+**A good-night greeting, found with the language server.** Add `Greeting.Night(string name)`, with tests. The plan lists the `LSP` calls to make first.
+
 ## Names
 
 | Thing | Name |
