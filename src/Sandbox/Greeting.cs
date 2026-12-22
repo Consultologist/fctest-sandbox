@@ -32,6 +32,12 @@ public static class Greeting
     public static string Night(string name) => Phrase("Good night", name);
 
     /// <summary>
+    /// Returns the cheers greeting for <paramref name="name"/>, for example
+    /// <c>Cheers, Ada!</c>.
+    /// </summary>
+    public static string Cheers(string name) => Phrase("Cheers", name);
+
+    /// <summary>
     /// Returns a formal greeting for <paramref name="name"/> with <paramref name="title"/>, for
     /// example <c>Good day, Dr Lovelace!</c>. An empty title is left out:
     /// <c>Good day, Lovelace!</c>.
