@@ -96,6 +96,10 @@ Then add `Greeting.Slug(string name)`, the greeting as a slug (`Greeting.Slug("A
 
 **A good-night greeting, found with the language server.** Add `Greeting.Night(string name)`, with tests. The plan lists the `LSP` calls to make first.
 
+### Area 19
+
+**A cheers greeting, and the language server from two folders.** Add `Greeting.Cheers(string name)`, with tests. The plan lists the `LSP` calls to make first.
+
 ## Names
 
 | Thing | Name |
