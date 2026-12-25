@@ -100,6 +100,10 @@ Then add `Greeting.Slug(string name)`, the greeting as a slug (`Greeting.Slug("A
 
 **A cheers greeting, and the language server from two folders.** Add `Greeting.Cheers(string name)`, with tests. The plan lists the `LSP` calls to make first.
 
+### Area 20
+
+**An evening greeting, from the worktree factoryctl made.** Add `Greeting.Evening(string name)`, with tests. The plan lists the checks to make first.
+
 ## Names
 
 | Thing | Name |
