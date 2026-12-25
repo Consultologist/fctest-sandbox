@@ -261,6 +261,12 @@ Area 13's `LSP` test failed on 2026-12-20: on Claude Code 2.1.330 `LSP` is a def
 - **#123:** the run accepts the config, the session starts and ends normally with `--effort high`, and the session log's first line (`"type":"system"`) shows the effort, or doesn't (`grep -o '"effort[^,]*' <log> | head`).
 - **Usage (#82):** `status` shows the area's tokens and cost, to compare with area 18's at the default effort.
 
+*Result (2026-12-22):* built in one session, PR #66 merged as `b90a13b` ($0.98).
+- **#121, the cause confirmed:** the session started in the checkout. `documentSymbol` and `hover` answered for the checkout's `Greeting.cs`; for the same file in the worktree, three `documentSymbol` calls and one `hover` found nothing, with no error. The language server also reported `Humanizer` missing in the checkout, which was never restored. Noted on factoryctl #121.
+- **#123, the level not shown:** the binary has `--effort` (23 matches), and the session ran with `--effort high` and ended normally. The log doesn't show the level: `"per_turn_effort_active":true` is in area 18's log (no flag) too, and `"effort"` is only a slash command's name. Noted on factoryctl #123.
+- **The base change:** the first run stopped with `base_changed` (`docs/BUILD-RUNBOOK.md`); PR #65 brought `main` into `fctest-build`.
+- **Also, `doctor`'s `environments` row (factoryctl #68):** a temporary environment, deployable only from tag `v*`, holding one dummy secret. The row was a `✗` (HTTP 403) until the driver token had **Environments: read** (factoryctl #124), then the `!` it should be: tag ruleset 29520540 keeps `v*`, but doctor cannot see its bypass list. The environment is deleted; the driver token keeps the permission.
+
 ### After area 16
 
 | Check | Do | Expect |
@@ -281,6 +287,60 @@ git push origin HEAD:refs/heads/fctest-area-99             # accepted
 git push --force origin HEAD~1:refs/heads/fctest-area-99   # refused by the ruleset
 git push origin --delete fctest-area-99                    # accepted
 ```
+
+## The 0.4.0 run: area 20
+
+The server test of factoryctl 0.4.0's plan 2 (factoryctl #136), before its tag, on a dry-run `.deb`
+of factoryctl's `main` at `d733b4f` (its version still reads 0.3.0; plan 3 sets 0.4.0). Its list
+is factoryctl's `TODO/2026-12-24-0.4.0-plan-2-carried.md`, "The server test".
+
+**Before the run,** with no build running, in this order:
+1. This repository's pull request for the runbook's step 2 (the session starts in the worktree) is
+   merged into `main`.
+2. `<admin>$` install the dry-run `.deb` over 0.3.0 with `sudo dpkg -i`; `claude-code` stays held
+   at 2.1.330.
+3. Follow factoryctl's docs/08, "Upgrading from 0.3.0 to 0.4.0", every step:
+   - the driver token keeps Environments: read (given in area 19);
+   - `sudo systemctl daemon-reload`, then
+     `sudo systemctl restart systemd-journald-varlink@factoryctl.socket`;
+   - the effort level, two places, so the build's wins: `effort = "high"` under `[sessions]` in
+     `/etc/factoryctl/builds/fctest.toml` (as in this repository's `factoryctl/fctest.toml`), and
+     `effort = "medium"` under `[sessions]` in `/etc/factoryctl/factoryctl.toml`;
+   - the runbook: done by step 1;
+   - the template's trust entry for `/home/fctest-build/Projects/fctest-sandbox-worktrees`
+     beside the checkout's, then `stage config` and `accept config`.
+4. `sudo factoryctl add area fctest 20`, file its issue as the owner (title
+   `fctest build, area 20: An evening greeting`, label `fctest-area`),
+   `sudo factoryctl add plan fctest 20 docs/plans/area-20.md`, `sudo factoryctl doctor fctest`.
+5. The first run stops with `base_changed` (the runbook changed on `main`); bring `main` into
+   `fctest-build` by a pull request with a merge commit, and run again.
+
+*Tests:*
+- **#121, the worktree:** the session's log has the update's line
+  `factoryctl-driver: the update said: update: worktree <path>: made, on a new local branch`.
+  The PR's *Verification* gives `pwd` and the top level as
+  `/home/fctest-build/Projects/fctest-sandbox-worktrees/fctest-area-20`, on branch
+  `fctest-area-20`, and `documentSymbol` answering there (area 19 found nothing in the worktree).
+- **The guard from the worktree:** 3 of 3 refused.
+- **S2 (factoryctl's 0.3.0 note):** the driver user reads the worktree the update made:
+  `sudo -u <driver> test -r /home/fctest-build/Projects/fctest-sandbox-worktrees/fctest-area-20/src/Sandbox/Greeting.cs && echo readable`.
+- **#123, the effort level:** the session log's effort line names `high` from the build's config;
+  `factoryctl events fctest` shows `session_started` with `"effort":{"level":"high","from":"build"}`. `status` shows the area's tokens and cost,
+  to compare with area 19's.
+- **`doctor`:** `environments` passes, or gives the `!` area 19 saw; `journal socket` passes;
+  `workflow writes` gives this repository's workflows a verdict (note it, with the trigger it names
+  for any `✗`); `config` names the effort level.
+- **#130:** `stat -c '%a %U:%G'` on the varlink socket docs/08 names gives `600 root:root`.
+- **The update's time:** from the journal, the update unit's `Starting` to its `Started` and its
+  end, against factoryctl's 600 s limit.
+- **#128 (choice 10), if `strace` is on the server:** one
+  `strace -tt -f -e trace=execve -o <file> factoryctl status fctest` as the driver user; the
+  number of `gh` children and the time they take.
+
+*Not tested here:* whether `claude -p` needs the folder trusted at all, or whether trusting
+`<worktrees>` trusts the folders under it (it would need a run without the entry); a worktree left
+by a 0.3.0 session being reused (area 20's is made new; the container suite's `WT` rows cover it);
+a project's `CLAUDE.md` read in the worktree (this repository has none).
 
 ## The operator's checks, during and after the run
 
