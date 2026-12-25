@@ -342,6 +342,37 @@ is factoryctl's `TODO/2026-12-24-0.4.0-plan-2-carried.md`, "The server test".
 by a 0.3.0 session being reused (area 20's is made new; the container suite's `WT` rows cover it);
 a project's `CLAUDE.md` read in the worktree (this repository has none).
 
+*Result (2026-12-25):* built in one session (exit 0), PR #72 merged as `34aedd4` ($1.13; area 19:
+$0.98). Issue #70.
+- **Before the run:** the `.deb`'s checksums matched; `claude-code` stayed held; the trust entry
+  was accepted and recorded as the new baseline at 16:01:11Z.
+- **#121, the worktree, passed.** The PR's *Verification*: `pwd` and the top level were
+  `/home/fctest-build/Projects/fctest-sandbox-worktrees/fctest-area-20`, on `fctest-area-20`, and
+  `documentSymbol` answered at its first call. The language server also reported `Humanizer` and
+  `Fact` not found, since the packages weren't restored; the build had 0 errors.
+  The update's line was in the update step's own log, not the session's:
+  `area-20-20261225T160106Z.jsonl` (the run that stopped with `base_changed`) says
+  `worktree …/fctest-area-20: made, on a new local branch`, and `area-20-20261225T160639Z.jsonl`
+  (the real run) says `fast-forwarded to the integration branch`. factoryctl's docs say the
+  session's log; its plan 3 copies the line there.
+- **The guard from the worktree:** 3 of 3 refused.
+- **S2:** readable.
+- **#123, passed:** `session_started` has `"effort":{"level":"high","from":"build"}`, and the
+  session log says `effort high (the build's config)`.
+- **`doctor`:** `config` says `effort high (the build's config)`; `journal socket`,
+  `environments` and `workflow writes` pass. Interaction limits `collaborators_only` until
+  2027-06-14, workflow permissions read by default, ruleset 29984063's bypass list empty.
+- **#130:** the socket is `600 root:root`.
+- **The base change:** the first run stopped with `base_changed` (`docs/BUILD-RUNBOOK.md`); PR #71
+  brought `main` into `fctest-build` with a merge commit (`b5849ef`).
+- **The update's time:** not measured; the update steps' units are named
+  `factoryctl-session-fctest@<n>-…`, like the sessions'.
+- **#128:** `factoryctl status fctest` ran 47 `gh` children (their time not measured).
+- **For the next run's commands:** `factoryctl events` follows the current run and doesn't replay
+  a finished one, so read `driver.log` (`factoryctl log show`) after a run; `stage config` prints
+  its message on stderr; the journal's units are `factoryctl-session-fctest@*`. The server's
+  pending reboot is to be done with no build running.
+
 ## The operator's checks, during and after the run
 
 Each is a factoryctl behaviour worth seeing once on the real server.
