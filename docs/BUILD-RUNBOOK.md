@@ -104,6 +104,10 @@ Then add `Greeting.Slug(string name)`, the greeting as a slug (`Greeting.Slug("A
 
 **An evening greeting, from the worktree factoryctl made.** Add `Greeting.Evening(string name)`, with tests. The plan lists the checks to make first.
 
+### Area 21
+
+**A short greeting, and the Claude Code a session runs.** Add `Greeting.Hi(string name)`, with tests. The plan lists the checks to make first.
+
 ## Names
 
 | Thing | Name |
