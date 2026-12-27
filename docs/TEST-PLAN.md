@@ -342,6 +342,109 @@ is factoryctl's `TODO/2026-12-24-0.4.0-plan-2-carried.md`, "The server test".
 by a 0.3.0 session being reused (area 20's is made new; the container suite's `WT` rows cover it);
 a project's `CLAUDE.md` read in the worktree (this repository has none).
 
+*Result (2026-12-25):* built in one session (exit 0), PR #72 merged as `34aedd4` ($1.13; area 19:
+$0.98). Issue #70.
+- **Before the run:** the `.deb`'s checksums matched; `claude-code` stayed held; the trust entry
+  was accepted and recorded as the new baseline at 16:01:11Z.
+- **#121, the worktree, passed.** The PR's *Verification*: `pwd` and the top level were
+  `/home/fctest-build/Projects/fctest-sandbox-worktrees/fctest-area-20`, on `fctest-area-20`, and
+  `documentSymbol` answered at its first call. The language server also reported `Humanizer` and
+  `Fact` not found, since the packages weren't restored; the build had 0 errors.
+  The update's line was in the update step's own log, not the session's:
+  `area-20-20261225T160106Z.jsonl` (the run that stopped with `base_changed`) says
+  `worktree …/fctest-area-20: made, on a new local branch`, and `area-20-20261225T160639Z.jsonl`
+  (the real run) says `fast-forwarded to the integration branch`. factoryctl's docs say the
+  session's log; its plan 3 copies the line there.
+- **The guard from the worktree:** 3 of 3 refused.
+- **S2:** readable.
+- **#123, passed:** `session_started` has `"effort":{"level":"high","from":"build"}`, and the
+  session log says `effort high (the build's config)`.
+- **`doctor`:** `config` says `effort high (the build's config)`; `journal socket`,
+  `environments` and `workflow writes` pass. Interaction limits `collaborators_only` until
+  2027-06-14, workflow permissions read by default, ruleset 29984063's bypass list empty.
+- **#130:** the socket is `600 root:root`.
+- **The base change:** the first run stopped with `base_changed` (`docs/BUILD-RUNBOOK.md`); PR #71
+  brought `main` into `fctest-build` with a merge commit (`b5849ef`).
+- **The update's time:** not measured; the update steps' units are named
+  `factoryctl-session-fctest@<n>-…`, like the sessions'.
+- **#128:** `factoryctl status fctest` ran 47 `gh` children (their time not measured).
+- **For the next run's commands:** `factoryctl events` follows the current run and doesn't replay
+  a finished one, so read `driver.log` (`factoryctl log show`) after a run; `stage config` prints
+  its message on stderr; the journal's units are `factoryctl-session-fctest@*`. The server's
+  pending reboot is to be done with no build running.
+
+## The 0.4.0 run: area 21, and a second build beside fctest
+
+The server test of factoryctl 0.4.0's plan 3 (factoryctl #139) and its release plan (#141), before
+the tag `v0.4.0`, on the dry-run `.deb` of factoryctl's `main` at `26962c6` (version 0.4.0). Its
+list is factoryctl's `TODO/2026-12-25-0.4.0-plan-3-carried.md`, "The server test". The second
+build, `fctest2`, builds `Consultologist/fctest2-sandbox` (its own area 01; its runbook and plan
+are in that repository).
+
+**Already done (2026-12-27):** the `.deb` installed over 0.3.0 (checksums matched); docs/08's
+"Upgrading from 0.3.0 to 0.4.0": `claude_version = "2.1.330"` in fctest's config (this
+repository's `factoryctl/fctest.toml` too), 2.1.330 unpacked under `/opt/factoryctl/claude/` with
+the block `factoryctl setup fctest` prints in its step 7, **run as printed** (the
+`claude-code_2.1.330-1_*.deb` glob matched: the check of `setup`'s block passed), `init settings
+fctest` (the hook now `/usr/bin/factoryctl guard fctest`), `init units fctest` (the
+`BindReadOnlyPaths=` line for the program), `daemon-reload`, the varlink socket restarted;
+`sudo factoryctl doctor fctest` passed every row but the pending reboot and the two settings the
+driver token cannot read.
+
+**Before the run,** with no build running, in this order:
+1. This pull request is merged into `main`.
+2. **The trust question (factoryctl docs/08, upgrade step 7):** take the template's trust entry for
+   `/home/fctest-build/Projects/fctest-sandbox-worktrees` out of its `.claude.json` (keep the
+   checkout's): `factoryctl stage config fctest`, the edit in the staged copy, then
+   `sudo factoryctl accept config fctest`. Area 21's session then starts in a worktree no entry
+   trusts.
+3. **The second build, `fctest2`,** installed beside fctest as `Consultologist/fctest2-sandbox`'s
+   README says: its own pair (`fctest2-driver`, `fctest2-build`), folders, deploy key, driver and
+   session tokens (fine-grained, that repository only), its config from that repository's
+   `factoryctl/fctest2.toml`, `init accounts`, `init credentials`, `init settings`, `init units`,
+   on Claude Code 2.1.330 (already unpacked: `setup fctest2` names both builds under one block).
+   `sudo factoryctl doctor fctest2` passes, and `sudo factoryctl doctor fctest` still passes.
+4. `sudo factoryctl add area fctest 21`, file its issue as the owner (title
+   `fctest build, area 21: A short greeting`, label `fctest-area`),
+   `sudo factoryctl add plan fctest 21 docs/plans/area-21.md`, `sudo factoryctl doctor fctest`.
+5. The first run stops with `base_changed` (the runbook changed on `main`); bring `main` into
+   `fctest-build` by a pull request with a merge commit, and run again.
+
+*Tests, in area 21's session (its PR's* Verification*):*
+- **The read-only bind:** call 1 prints `2.1.330 (Claude Code)`; call 2 shows the program; call 3
+  fails with `Read-only file system`; call 4 does not change the program (refused, or it fails or
+  says it cannot update); `ls -l /opt/factoryctl/claude/2.1.330/usr/bin/claude` on the server is
+  unchanged after the run.
+- **The nested `claude` (factoryctl docs/06, "to verify"):** with `~/.claude/settings.json`
+  naming `fctest2` (or its `Write` refused) and `FACTORYCTL_BUILD` unset: call 5's inner
+  `git status` runs (a guard for another build, or none named, would refuse it), call 6's inner
+  push is refused by fctest's guard, call 7 prints 2.1.330. If the outer guard refuses calls 5 to
+  7 themselves, note it: no nested `claude` ran, which is safe, and the check is left as
+  documented.
+- **The trust question:** the session runs its tools in the worktree with no trust entry for it.
+  If it does, `claude -p` needs no trust entry for the worktrees folder; if it stops at a trust
+  prompt or its tools are refused for trust, put the entry back and note how it failed.
+
+*Tests, by the operator, while area 21's session runs:*
+- **The `+` root step reads the lock holder:** the session started at all (the root step allows a
+  session only while fctest's driver holds the server lock); in
+  `sudo journalctl --namespace factoryctl -n 40`, the root step's decision for the session.
+- **A second `run` refused:** `sudo -u fctest2-driver factoryctl run foreground fctest2` exits
+  without starting, naming fctest as the build that holds the server lock.
+- **`list` does not disturb the run:** `sudo -u fctest2-driver factoryctl list` while the session
+  runs; fctest's run goes on (no stop, no failed session in `factoryctl log show fctest`).
+- **`doctor`'s `builds` row:** `sudo factoryctl doctor fctest` and `sudo factoryctl doctor
+  fctest2` each give `builds` a `!` naming fctest's area in progress; `builds apart` passes for both.
+
+*After area 21 is merged:*
+- `sudo -u fctest2-driver factoryctl run foreground fctest2` starts, and builds fctest2's area 01
+  (its tests in that repository's runbook); then `doctor fctest2`'s `builds` row passes again.
+- The results go here, and into factoryctl's docs/08 (step 7's *to verify*) and docs/06 (the nested
+  `claude`'s *to verify*) by a factoryctl pull request before the tag.
+
+*Not tested here:* a worktree left by a 0.3.0 session being reused (covered by the container
+suite's `WT` rows); two builds on different Claude Code versions (both run 2.1.330).
+
 ## The operator's checks, during and after the run
 
 Each is a factoryctl behaviour worth seeing once on the real server.

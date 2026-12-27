@@ -28,7 +28,7 @@ stop_on_base_change = true
 runbook = "docs/BUILD-RUNBOOK.md"
 
 [areas]
-ids = ["00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17"]
+ids = ["00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"]
 issue_title_prefix = "fctest build, area {area}:"
 issues_by = "owner"
 plans_by = "owner"
@@ -66,6 +66,7 @@ wait_minutes = 30
 limit_wait_hours = 24
 claude_args = []
 effort = "high"
+claude_version = "2.1.330"
 stop_on_skill_choice = false
 
 [home]
