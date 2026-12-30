@@ -108,6 +108,14 @@ Then add `Greeting.Slug(string name)`, the greeting as a slug (`Greeting.Slug("A
 
 **A short greeting, and the Claude Code a session runs.** Add `Greeting.Hi(string name)`, with tests. The plan lists the checks to make first.
 
+### Area 22
+
+**A casual greeting.** Add `Greeting.Hey(string name)`, with tests.
+
+### Area 23
+
+**A list of 3,001 names, generated.** Add the folder `data/names/`, 3,001 one-line files made by one command. The plan gives the command.
+
 ## Names
 
 | Thing | Name |
