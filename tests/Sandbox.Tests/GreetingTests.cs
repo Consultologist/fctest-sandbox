@@ -34,6 +34,9 @@ public class GreetingTests
     public void SaysHiByName() => Assert.Equal("Hi, Ada!", Greeting.Hi("Ada"));
 
     [Fact]
+    public void SaysHeyByName() => Assert.Equal("Hey, Ada!", Greeting.Hey("Ada"));
+
+    [Fact]
     public void GreetsFormallyByTitleAndName() =>
         Assert.Equal("Good day, Dr Lovelace!", Greeting.Formal("Dr", "Lovelace"));
 
