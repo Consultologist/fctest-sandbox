@@ -433,8 +433,9 @@ driver token cannot read.
   without starting, naming fctest as the build that holds the server lock.
 - **`list` does not disturb the run:** `sudo -u fctest2-driver factoryctl list` while the session
   runs; fctest's run goes on (no stop, no failed session in `factoryctl log show fctest`).
-- **`doctor`'s `builds` row:** `sudo factoryctl doctor fctest` and `sudo factoryctl doctor
-  fctest2` each give `builds` a `!` naming fctest's area in progress; `builds apart` passes for both.
+- **`doctor`'s `builds` row:** `sudo factoryctl doctor fctest` gives `builds` a `!` naming
+  fctest's area in progress; `sudo factoryctl doctor fctest2`, with no area of its own in progress,
+  gives `✓` (the row warns only for its own build); `builds apart` passes for both.
 
 *After area 21 is merged:*
 - `sudo -u fctest2-driver factoryctl run foreground fctest2` starts, and builds fctest2's area 01
@@ -444,6 +445,73 @@ driver token cannot read.
 
 *Not tested here:* a worktree left by a 0.3.0 session being reused (covered by the container
 suite's `WT` rows); two builds on different Claude Code versions (both run 2.1.330).
+
+*Result (2026-12-27):* area 21 built in one session (exit 0), PR #77 merged as `1b0de94` ($1.62).
+Issue #75. fctest2's area 01 then built in one session (exit 0), fctest2-sandbox PR #2 merged as
+`4bf5548` ($0.42). No bug found.
+- **Before the run:** `fctest2` installed beside fctest (its config, `init accounts`, credentials
+  with the Claude token and signing key copied from fctest's, the same machine account; the deploy
+  key `sandbox2`; the clone; `init settings` and `init units`; its template from fctest's, with
+  fctest's content repository and plugins left out; GitHub's rulesets copied from this repository's);
+  its `doctor` passed but for the rows a first run settles. `fctest2-driver` joined the `Match` line
+  of `04-factory-local.conf` (no key, not in `AllowUsers`). The install found factoryctl #143 to
+  #146 (0.5.0). The trust entry for the worktrees folder was taken out of fctest's template and
+  accepted at 20:29:12Z (`accepted 1 changes: ~/.claude.json`); it stays out. PR #76 brought `main`
+  into `fctest-build` (`doctor` showed `base_changed` before any run, so no run was spent on it).
+- **The read-only bind, passed:** call 1 `2.1.330 (Claude Code)`; call 2
+  `-rwxr-xr-x 1 root root 381121040 Nov 20 18:04 /usr/bin/claude`; call 3
+  `Read-only file system`; call 4 `Updates are disabled by your administrator`; the program under
+  `/opt/factoryctl/claude/2.1.330/` unchanged after the run.
+- **The nested `claude`:** the guard refused the `Write` of `~/.claude/settings.json` (it is in the
+  build user's Claude Code configuration); calls 5 and 7 ran, and each nested `claude` ended at once
+  with `Not logged in · Please run /login`: the session's Claude token does not reach its Bash
+  commands, so no nested session runs, and the guard's build under one was not exercised (safe);
+  call 6 was refused by the session's own guard (`force-pushing rewrites shared history`), which
+  read the push inside the prompt's quotes.
+- **The trust question, settled:** the session worked as usual in its worktree with no trust entry
+  for it (the template trusted only the checkout). `claude -p` needs no entry for the worktrees
+  folder.
+- **The root step:** `fctest: session request for area 21: ready` at 20:29:21Z, while fctest's
+  driver held the server lock.
+- **A second `run`:** `build fctest is running on this server (it holds
+  /run/factoryctl-drivers/server.lock), and one build runs at a time: run fctest2 is refused until
+  it ends`.
+- **`list` as fctest2-driver:** fctest's details `not readable as fctest2-driver`, and `server:
+  build fctest is running`; fctest's run went on (one session, built).
+- **`builds`:** fctest `! … area 21 of build fctest is in progress`; fctest2 `✓`; `builds apart`
+  `✓` for both. (This plan first expected a `!` from both; corrected above.)
+- **fctest2's area 01:** its first session installed its template and recorded the first baseline
+  (21:21:47Z); `pwd` was `/home/fctest2-build/Projects/fctest2-sandbox-worktrees/fctest2-area-01`;
+  2.1.330, effort `medium` from its config; the guard refused the force push;
+  `ls /home/fctest-build/Projects` was denied by the file system (`Permission denied`).
+
+## The 0.5.0 run: areas 22 and 23, and fctest2 reinstalled
+
+The server test of factoryctl 0.5.0 (plans 1 and 2, #150 and #151, and the release plan, #152), before the tag `v0.5.0`, on the dry-run `.deb` of factoryctl's `main` at `61c7f12` (version 0.5.0). Its lists are factoryctl's `TODO/2026-12-28-0.5.0-plan-1-carried.md` and `TODO/2026-12-28-0.5.0-plan-2-carried.md`, "The server test".
+
+**Already done (2026-12-30):** the `.deb` installed over 0.4.0 (checksums matched); docs/08's "Upgrading from 0.4.0 to 0.5.0" asks nothing more.
+
+**Before the run,** with no build running, in this order:
+1. This pull request is merged into `main`.
+2. `sudo factoryctl add area fctest 22`, file its issue as the owner (title `fctest build, area 22: A casual greeting`, label `fctest-area`), `sudo factoryctl add plan fctest 22 docs/plans/area-22.md`; the same for area 23 (title `fctest build, area 23: A list of 3,001 names, generated`, plan `docs/plans/area-23.md`); `sudo factoryctl doctor fctest`.
+3. `doctor` shows `base_changed` (the runbook changed on `main`): bring `main` into `fctest-build` by a pull request with a merge commit.
+
+*Tests (factoryctl #83, the gate compares trees):*
+- **Area 22, an ordinary area:** its pull request merges as before. A live `compare/<newest>...<head>?per_page=1` answer for it carries `merge_base_commit.sha`.
+- **Area 23, more than 3,000 files, nothing protected:** its pull request (3,001 files) merges, where 0.4.0 stopped for the owner (`short_file_list`), and the comparison answers without a 5xx. If the guard refuses the plan's `split` call, the area stops in `needs-decision`: note it, and the test is not run.
+
+## The 0.5.0 run: fctest2 reinstalled with the install commands
+
+The install commands of factoryctl 0.5.0's plan 2 (#143 to #146), on `fctest2` (`Consultologist/fctest2-sandbox`), after areas 22 and 23, with no build running.
+
+**Before:** the owner removes fctest2's checkout (`/home/fctest2-build/Projects/fctest2-sandbox`) and its template (`/etc/factoryctl/templates/fctest2/`), after checking the checkout holds nothing that is not on GitHub.
+
+*Tests:*
+- **`sudo factoryctl init checkouts fctest2`:** clones the checkout as `fctest2-build` on `main`, the driver's read access set; its `doctor` checkout rows pass.
+- **`sudo -u fctest2-driver factoryctl stage config fctest2`:** seeds a template from the config, with the placeholders `<name>`, `<email>`, `<signing key>` and `<model>`; `sudo factoryctl accept config fctest2` refuses while one is left, and passes once they are filled.
+- **`sudo factoryctl init units fctest2`:** writes the units and reloads systemd (the socket loaded without a `daemon-reload` by hand).
+- **`factoryctl setup fctest2`'s rulesets:** compared, field by field, with the three on `Consultologist/fctest2-sandbox`.
+- **`doctor`:** `sudo factoryctl doctor fctest2` and `sudo factoryctl doctor fctest` pass every row.
 
 ## The operator's checks, during and after the run
 
