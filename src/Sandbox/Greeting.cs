@@ -50,6 +50,12 @@ public static class Greeting
     public static string Hi(string name) => Phrase("Hi", name);
 
     /// <summary>
+    /// Returns the casual greeting for <paramref name="name"/>, for example
+    /// <c>Hey, Ada!</c>.
+    /// </summary>
+    public static string Hey(string name) => Phrase("Hey", name);
+
+    /// <summary>
     /// Returns a formal greeting for <paramref name="name"/> with <paramref name="title"/>, for
     /// example <c>Good day, Dr Lovelace!</c>. An empty title is left out:
     /// <c>Good day, Lovelace!</c>.
