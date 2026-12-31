@@ -485,6 +485,34 @@ Issue #75. fctest2's area 01 then built in one session (exit 0), fctest2-sandbox
   2.1.330, effort `medium` from its config; the guard refused the force push;
   `ls /home/fctest-build/Projects` was denied by the file system (`Permission denied`).
 
+## The 0.5.0 run: areas 22 and 23, and fctest2 reinstalled
+
+The server test of factoryctl 0.5.0 (plans 1 and 2, #150 and #151, and the release plan, #152), before the tag `v0.5.0`, on the dry-run `.deb` of factoryctl's `main` at `61c7f12` (version 0.5.0). Its lists are factoryctl's `TODO/2026-12-28-0.5.0-plan-1-carried.md` and `TODO/2026-12-28-0.5.0-plan-2-carried.md`, "The server test".
+
+**Already done (2026-12-30):** the `.deb` installed over 0.4.0 (checksums matched); docs/08's "Upgrading from 0.4.0 to 0.5.0" asks nothing more.
+
+**Before the run,** with no build running, in this order:
+1. This pull request is merged into `main`.
+2. `sudo factoryctl add area fctest 22`, file its issue as the owner (title `fctest build, area 22: A casual greeting`, label `fctest-area`), `sudo factoryctl add plan fctest 22 docs/plans/area-22.md`; the same for area 23 (title `fctest build, area 23: A list of 3,001 names, generated`, plan `docs/plans/area-23.md`); `sudo factoryctl doctor fctest`.
+3. `doctor` shows `base_changed` (the runbook changed on `main`): bring `main` into `fctest-build` by a pull request with a merge commit.
+
+*Tests (factoryctl #83, the gate compares trees):*
+- **Area 22, an ordinary area:** its pull request merges as before. A live `compare/<newest>...<head>?per_page=1` answer for it carries `merge_base_commit.sha`.
+- **Area 23, more than 3,000 files, nothing protected:** its pull request (3,001 files) merges, where 0.4.0 stopped for the owner (`short_file_list`), and the comparison answers without a 5xx. If the guard refuses the plan's `split` call, the area stops in `needs-decision`: note it, and the test is not run.
+
+## The 0.5.0 run: fctest2 reinstalled with the install commands
+
+The install commands of factoryctl 0.5.0's plan 2 (#143 to #146), on `fctest2` (`Consultologist/fctest2-sandbox`), after areas 22 and 23, with no build running.
+
+**Before:** the owner removes fctest2's checkout (`/home/fctest2-build/Projects/fctest2-sandbox`) and its template (`/etc/factoryctl/templates/fctest2/`), after checking the checkout holds nothing that is not on GitHub.
+
+*Tests:*
+- **`sudo factoryctl init checkouts fctest2`:** clones the checkout as `fctest2-build` on `main`, the driver's read access set; its `doctor` checkout rows pass.
+- **`sudo -u fctest2-driver factoryctl stage config fctest2`:** seeds a template from the config, with the placeholders `<name>`, `<email>`, `<signing key>` and `<model>`; `sudo factoryctl accept config fctest2` refuses while one is left, and passes once they are filled.
+- **`sudo factoryctl init units fctest2`:** writes the units and reloads systemd (the socket loaded without a `daemon-reload` by hand).
+- **`factoryctl setup fctest2`'s rulesets:** compared, field by field, with the three on `Consultologist/fctest2-sandbox`.
+- **`doctor`:** `sudo factoryctl doctor fctest2` and `sudo factoryctl doctor fctest` pass every row.
+
 ## The operator's checks, during and after the run
 
 Each is a factoryctl behaviour worth seeing once on the real server.
