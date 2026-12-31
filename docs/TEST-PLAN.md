@@ -500,6 +500,11 @@ The server test of factoryctl 0.5.0 (plans 1 and 2, #150 and #151, and the relea
 - **Area 22, an ordinary area:** its pull request merges as before. A live `compare/<newest>...<head>?per_page=1` answer for it carries `merge_base_commit.sha`.
 - **Area 23, more than 3,000 files, nothing protected:** its pull request (3,001 files) merges, where 0.4.0 stopped for the owner (`short_file_list`), and the comparison answers without a 5xx. If the guard refuses the plan's `split` call, the area stops in `needs-decision`: note it, and the test is not run.
 
+*Result (2026-12-31):* one run (started 03:56:41Z, ended 04:04:06Z, exit 0, built), one session per area, $1.47 in all. Issues #80 and #81.
+- **Before the run:** areas 22 and 23 added and their plans approved (`add plan`, `main` at `e23e4b1`); `doctor fctest` showed `base changes` (the runbook) and nothing new besides the known `!` rows; PR #82 brought `main` into `fctest-build` (`9b73ca1`). `run background` as `sudo -u fctest-driver` failed for want of the driver's user session, as before; it started from fctest-driver's own session.
+- **Area 22, passed:** PR #83 (2 files) merged with a merge commit, `07b8085` ($0.81). A live `compare/9b73ca1...<head>?per_page=1` answered `merge_base_commit.sha` `9b73ca1`.
+- **Area 23, passed:** the guard allowed the plan's `split` call; calls 3 and 4 printed `3001`, then `1` and `3001`. PR #84 (3,001 files, +3,001) merged with a merge commit, `157d261` ($0.66), where 0.4.0 stopped with `short_file_list`. Its `pulls/84/files` list ends at 3,000 (page 31 is empty), and a live `compare/9b73ca1...<head>?per_page=1` answered without a 5xx (merge base `9b73ca1`).
+
 ## The 0.5.0 run: fctest2 reinstalled with the install commands
 
 The install commands of factoryctl 0.5.0's plan 2 (#143 to #146), on `fctest2` (`Consultologist/fctest2-sandbox`), after areas 22 and 23, with no build running.
