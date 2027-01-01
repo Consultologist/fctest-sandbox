@@ -528,6 +528,19 @@ The install commands of factoryctl 0.5.0's plan 2 (#143 to #146), on `fctest2` (
 - **The second run:** the root step installed the template and recorded the baseline (`~/.claude.json` changed); the session started in `…/fctest2-sandbox-worktrees/fctest2-area-02`, `origin` `git@sandbox2:…`, `commit.gpgsign` `true`, its home the template's files and `~/.ssh` the alias's key. Its commit is verified on GitHub; `%G?` printed `U` (a good signature, the key's validity unknown to the session's keyring), not the `G` this plan expected.
 - **`doctor`:** `fctest2` and `fctest` pass every row, the session service `ready` for both; the `!` rows left are the pending reboot and the two settings the driver token cannot read. Before the second run `fctest2` showed `template` and `session service` ✗ for the pending accept: a fresh install's first `doctor` fails although nothing is wrong (a 0.5.x minor).
 
+## The 0.5.0 run: the fixes of factoryctl #153 and #156 on the server
+
+The two gaps the fctest2 reinstall found, each fixed before the tag and checked on `fctest2` with no build running, on a dry-run `.deb` installed with `apt install --reinstall` (version 0.5.0).
+
+*Tests:*
+- **#153, a stale worktree (factoryctl PR #155, `main` at `c7c673c`):** with area 01's old worktree put back in the worktrees folder (its `.git` naming a git dir the checkout lacks), `sudo factoryctl init checkouts fctest2` and `sudo factoryctl doctor fctest2` name it, with its move as the build user; the root step's refusal gives a hint.
+- **#156, `init checkouts` run again (factoryctl PR #157, `main` at `1321ada`):** after git has rewritten `.git/config` under the default ACL, `sudo factoryctl init checkouts fctest2` answered `y` changes no mode in the checkout's `.git`, and `doctor fctest2`'s session service stays `ready`.
+
+*Result (2027-01-01):* both passed.
+- **#153, on the `.deb` of `c7c673c`:** `init checkouts` and `doctor`'s `checkout` row (✗) named `fctest2-area-01`, with `sudo -u fctest2-build mv -T -- <the worktree> <a new path>`; the root step's refusal carried the hint. The worktree was moved back to `/root/fctest2-0.4.0/`, and `checkout` passed again.
+- **#156, found by that check:** answering `y` to `init checkouts` again had turned `.git/config` from 0644 into 0654 (the driver's `r-x`, masked to `r--`, unmasked by `setfacl`'s recalculated mask), so `doctor`'s session service was ✗ (`.git/config` changed). The owner put back 0644 as `fctest2-build`.
+- **#156, on the `.deb` of `1321ada`:** the plan showed `-n` on the four recursive `setfacl` lines (the checkout and the worktrees folder, each with and without `-d`) and none on the two `x` lines for the folders above; after `y`, `.git/config` and `HEAD` stayed 0644, `.git` and `hooks` 0755, the mask `r--`. `doctor fctest2` passed every row, the session service `ready`; the `!` rows left are the pending reboot and the two settings the driver token cannot read.
+
 ## The operator's checks, during and after the run
 
 Each is a factoryctl behaviour worth seeing once on the real server.
